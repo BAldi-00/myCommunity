@@ -15,7 +15,7 @@ $sql = "SELECT items.*, users.username AS author_name
         ORDER BY items.idItem DESC";
 $query = $pdo->query($sql);
 $rows = $query->fetchAll(PDO::FETCH_OBJ);
-$items = array_map(fn($r) => Item::fromStdClass($r), $rows);
+$items = array_map(fn($r) => Item::itemFromRow($r), $rows);
 
 $currentUserId = isset($_SESSION['user_id']) ? (int)$_SESSION['user_id'] : null;
 ?>
@@ -24,6 +24,7 @@ $currentUserId = isset($_SESSION['user_id']) ? (int)$_SESSION['user_id'] : null;
 <head>
     <meta charset="UTF-8">
     <title>Thief Simulator - Home</title>
+    <link rel="stylesheet" href="style/style.css">
 </head>
 <body>
 
@@ -58,7 +59,6 @@ $currentUserId = isset($_SESSION['user_id']) ? (int)$_SESSION['user_id'] : null;
                 <th>Peso (Kg)</th>
                 <th>BlackBuy</th>
                 <th>Autore</th>
-                <th>Azioni</th>
             </tr>
         </thead>
         <tbody>
@@ -71,16 +71,6 @@ $currentUserId = isset($_SESSION['user_id']) ? (int)$_SESSION['user_id'] : null;
                         <td><?= htmlspecialchars((string)$item->weight) ?></td>
                         <td><?= $item->is_on_blackbuy ? 'Sì' : 'No' ?></td>
                         <td><?= htmlspecialchars($item->author_name ?? 'Anonimo') ?></td>
-                        <td>
-                            <?php if ($currentUserId !== null && $item->user_id === $currentUserId): ?>
-                                <a href="edit.php?idItem=<?= $item->idItem ?>">Modifica</a> |
-                                <a href="edit.php?delete=<?= $item->idItem ?>" onclick="return confirm('Sei sicuro di voler eliminare questo elemento?');">Elimina</a>
-                            <?php elseif ($currentUserId === null): ?>
-                                <a href="login.php">Accedi</a>
-                            <?php else: ?>
-                                -
-                            <?php endif; ?>
-                        </td>
                     </tr>
                 <?php endforeach; ?>
             <?php else: ?>

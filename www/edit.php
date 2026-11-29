@@ -6,7 +6,7 @@ if (!isset($_SESSION['user_id'])) {
     exit;
 }
 
-include 'Item.php';
+include 'items.php';
 
 $pdo = new PDO(
     "mysql:host=db;dbname=community;charset=utf8mb4",
@@ -28,7 +28,7 @@ if (isset($_GET['delete'])) {
         $row = $check->fetch(PDO::FETCH_OBJ);
 
         if ($row) {
-            $target = Item::fromStdClass($row);
+            $target = Item::itemFromRow($row);
             if ($target->user_id !== $currentUserId) {
                 $messaggio = "Non puoi eliminare un oggetto di un altro utente.";
             } else {
@@ -56,7 +56,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['save_edit'])) {
         $row = $check->fetch(PDO::FETCH_OBJ);
 
         if ($row) {
-            $target = Item::fromStdClass($row);
+            $target = Item::itemFromRow($row);
             if ($target->user_id !== $currentUserId) {
                 $messaggio = "Non puoi modificare un oggetto di un altro utente.";
             } elseif ($name !== '' && $category !== '' && $value !== false && $weight !== false) {
@@ -90,7 +90,7 @@ if ($selectedId) {
     $row = $stmt->fetch(PDO::FETCH_OBJ);
 
     if ($row) {
-        $candidate = Item::fromStdClass($row);
+        $candidate = Item::itemFromRow($row);
         if ($candidate->user_id !== $currentUserId) {
             $messaggio = "Accesso negato: questo oggetto non è tuo.";
         } else {
@@ -102,13 +102,14 @@ if ($selectedId) {
 // Oggetti dell'utente loggato
 $listStmt = $pdo->prepare("SELECT * FROM items WHERE user_id = ? ORDER BY idItem DESC");
 $listStmt->execute([$currentUserId]);
-$myItems = array_map(fn($r) => Item::fromStdClass($r), $listStmt->fetchAll(PDO::FETCH_OBJ));
+$myItems = array_map(fn($r) => Item::itemFromRow($r), $listStmt->fetchAll(PDO::FETCH_OBJ));
 ?>
 <!DOCTYPE html>
 <html lang="it">
 <head>
     <meta charset="UTF-8">
     <title>Thief Simulator - Modifica / Elimina</title>
+    <link rel="stylesheet" href="style/style.css">
 </head>
 <body>
 
@@ -180,7 +181,7 @@ $myItems = array_map(fn($r) => Item::fromStdClass($r), $listStmt->fetchAll(PDO::
                         <td><?= $item->is_on_blackbuy ? 'Sì' : 'No' ?></td>
                         <td>
                             <a href="edit.php?idItem=<?= $item->idItem ?>">Modifica</a> |
-                            <a href="edit.php?delete=<?= $item->idItem ?>" onclick="return confirm('Sei sicuro di voler eliminare questo elemento?');">Elimina</a>
+                            <a href="edit.php?delete=<?= $item->idItem ?>">Elimina</a>
                         </td>
                     </tr>
                 <?php endforeach; ?>

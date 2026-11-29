@@ -1,0 +1,289 @@
+/* Importazione font a tema tecnico/hacker da Google Fonts */
+@import url('https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;600;700&family=Share+Tech+Mono&display=swap');
+
+:root {
+    --bg-dark: #0a0d0c;
+    --bg-panel: #111715;
+    --bg-row-alt: #151d1a;
+    --bg-row-hover: #1b2823;
+    --border-tactical: #263830;
+    --accent-green: #00ff88;
+    --accent-green-dim: #00b35f;
+    --accent-amber: #ffb800;
+    --accent-red: #ff3b3b;
+    --text-main: #d8e6df;
+    --text-muted: #7f968b;
+}
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    background-color: var(--bg-dark);
+    background-image:
+        radial-gradient(circle at top right, rgba(0, 255, 136, 0.06), transparent 40%),
+        linear-gradient(rgba(0, 255, 136, 0.02) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(0, 255, 136, 0.02) 1px, transparent 1px);
+    background-size: 100% 100%, 28px 28px, 28px 28px;
+    color: var(--text-main);
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 17px;
+    line-height: 1.5;
+    max-width: 1120px;
+    margin: 0 auto;
+    padding: 24px 20px 60px;
+}
+
+/* Barra di navigazione stile HUD / BlackBay */
+nav {
+    background-color: var(--bg-panel);
+    border: 1px solid var(--border-tactical);
+    border-left: 4px solid var(--accent-green);
+    padding: 14px 20px;
+    margin-bottom: 24px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 14px;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.55);
+}
+
+nav a {
+    color: var(--text-main);
+    text-decoration: none;
+    padding: 6px 12px;
+    border: 1px solid transparent;
+    transition: all 0.18s ease;
+}
+
+nav a:hover {
+    color: var(--accent-green);
+    border-color: var(--accent-green-dim);
+    background-color: rgba(0, 255, 136, 0.08);
+}
+
+nav a[href*="logout"] {
+    margin-left: auto;
+    color: var(--accent-amber);
+    border-color: rgba(255, 184, 0, 0.35);
+}
+
+nav a[href*="logout"]:hover {
+    background-color: rgba(255, 184, 0, 0.12);
+    color: #ffd15c;
+}
+
+hr {
+    display: none;
+}
+
+/* Titoli e testate */
+h1 {
+    font-family: 'Share Tech Mono', monospace;
+    color: var(--accent-green);
+    font-size: 28px;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    margin-bottom: 12px;
+    text-shadow: 0 0 12px rgba(0, 255, 136, 0.28);
+}
+
+h1::before {
+    content: "> ";
+    color: var(--accent-amber);
+}
+
+h2 {
+    font-family: 'Share Tech Mono', monospace;
+    color: var(--text-main);
+    font-size: 19px;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    margin: 26px 0 12px;
+    padding-bottom: 6px;
+    border-bottom: 1px solid var(--border-tactical);
+}
+
+/* Messaggi di stato e avvisi */
+p {
+    margin-bottom: 16px;
+    color: var(--text-muted);
+}
+
+p strong {
+    color: var(--accent-green);
+    font-family: 'Share Tech Mono', monospace;
+    font-weight: normal;
+}
+
+p a {
+    color: var(--accent-amber);
+    text-decoration: none;
+    border-bottom: 1px dashed var(--accent-amber);
+}
+
+p a:hover {
+    color: var(--accent-green);
+    border-bottom-color: var(--accent-green);
+}
+
+/* Tabelle refurtiva */
+table {
+    width: 100%;
+    border-collapse: collapse;
+    background-color: var(--bg-panel);
+    border: 1px solid var(--border-tactical);
+    box-shadow: 0 6px 24px rgba(0, 0, 0, 0.5);
+    margin-top: 8px;
+}
+
+thead {
+    background-color: #0e1412;
+    border-bottom: 2px solid var(--accent-green-dim);
+}
+
+th {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 13px;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--accent-green);
+    text-align: left;
+    padding: 13px 14px;
+    border: 1px solid var(--border-tactical);
+}
+
+td {
+    padding: 11px 14px;
+    border: 1px solid var(--border-tactical);
+    font-size: 16px;
+}
+
+tbody tr:nth-child(even) {
+    background-color: var(--bg-row-alt);
+}
+
+tbody tr:hover {
+    background-color: var(--bg-row-hover);
+}
+
+/* Valore economico in evidenza ambra (3a colonna) */
+tbody td:nth-child(3) {
+    font-family: 'Share Tech Mono', monospace;
+    color: var(--accent-amber);
+    font-weight: bold;
+}
+
+/* Peso in monospazio (4a colonna) */
+tbody td:nth-child(4) {
+    font-family: 'Share Tech Mono', monospace;
+    color: var(--text-muted);
+}
+
+/* Link azioni in tabella (Modifica / Elimina) */
+td a {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 13px;
+    text-transform: uppercase;
+    text-decoration: none;
+    padding: 3px 8px;
+    border: 1px solid var(--accent-green-dim);
+    color: var(--accent-green);
+    display: inline-block;
+    transition: all 0.15s ease;
+}
+
+td a:hover {
+    background-color: var(--accent-green);
+    color: var(--bg-dark);
+}
+
+td a[href*="delete"] {
+    border-color: rgba(255, 59, 59, 0.5);
+    color: var(--accent-red);
+}
+
+td a[href*="delete"]:hover {
+    background-color: var(--accent-red);
+    color: #ffffff;
+}
+
+/* Form di inserimento, modifica, login e registrazione */
+form {
+    background-color: var(--bg-panel);
+    border: 1px solid var(--border-tactical);
+    border-top: 3px solid var(--accent-green);
+    padding: 24px;
+    max-width: 520px;
+    box-shadow: 0 6px 24px rgba(0, 0, 0, 0.5);
+    margin-top: 10px;
+}
+
+label {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 13px;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--accent-green);
+    display: inline-block;
+    margin-bottom: 4px;
+}
+
+input[type="text"],
+input[type="password"],
+input[type="number"] {
+    width: 100%;
+    background-color: #080b0a;
+    border: 1px solid var(--border-tactical);
+    color: var(--text-main);
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 15px;
+    padding: 10px 12px;
+    outline: none;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+input[type="text"]:focus,
+input[type="password"]:focus,
+input[type="number"]:focus {
+    border-color: var(--accent-green);
+    box-shadow: 0 0 8px rgba(0, 255, 136, 0.25);
+}
+
+input[type="checkbox"] {
+    accent-color: var(--accent-green);
+    width: 16px;
+    height: 16px;
+    vertical-align: middle;
+    margin-right: 8px;
+}
+
+/* Pulsanti submit */
+input[type="submit"] {
+    background-color: var(--accent-green);
+    color: #060a08;
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 14px;
+    font-weight: bold;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    border: none;
+    padding: 12px 22px;
+    cursor: pointer;
+    transition: background-color 0.18s ease, transform 0.1s ease;
+}
+
+input[type="submit"]:hover {
+    background-color: #3dff9f;
+}
+
+input[type="submit"]:active {
+    transform: translateY(1px);
+}

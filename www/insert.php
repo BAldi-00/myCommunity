@@ -6,7 +6,7 @@ if (!isset($_SESSION['user_id'])) {
     exit;
 }
 
-include 'Item.php';
+include 'items.php';
 
 $pdo = new PDO(
     "mysql:host=db;dbname=community;charset=utf8mb4",
@@ -52,6 +52,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 <head>
     <meta charset="UTF-8">
     <title>Thief Simulator - Inserisci Oggetto</title>
+    <link rel="stylesheet" href="style/style.css">
 </head>
 <body>
 
