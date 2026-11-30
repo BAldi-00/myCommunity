@@ -8,15 +8,18 @@ if (!isset($_SESSION['user_id'])) {
 
 include 'items.php';
 
-$pdo = new PDO(
-    "mysql:host=db;dbname=community;charset=utf8mb4",
+$pdo = new PDO("
+    mysql:host=db;
+    dbname=community;
+    charset=utf8mb4
+    ",
     getenv("DB_USER"),
     getenv("DB_PASSWORD")
 );
 $pdo->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
 
 $currentUserId = (int)$_SESSION['user_id'];
-$messaggio = "";
+$errorMessage = "";
 $itemToEdit = null;
 
 // Eliminazione tramite ?delete=idItem
@@ -30,7 +33,7 @@ if (isset($_GET['delete'])) {
         if ($row) {
             $target = Item::itemFromRow($row);
             if ($target->user_id !== $currentUserId) {
-                $messaggio = "Non puoi eliminare un oggetto di un altro utente.";
+                $errorMessage = "Non puoi eliminare un oggetto di un altro utente.";
             } else {
                 $del = $pdo->prepare("DELETE FROM items WHERE idItem = ? AND user_id = ?");
                 $del->execute([$deleteId, $currentUserId]);
@@ -58,7 +61,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['save_edit'])) {
         if ($row) {
             $target = Item::itemFromRow($row);
             if ($target->user_id !== $currentUserId) {
-                $messaggio = "Non puoi modificare un oggetto di un altro utente.";
+                $errorMessage = "Non puoi modificare un oggetto di un altro utente.";
             } elseif ($name !== '' && $category !== '' && $value !== false && $weight !== false) {
                 $upd = $pdo->prepare(
                     "UPDATE items
@@ -74,9 +77,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['save_edit'])) {
                     $editId,
                     $currentUserId
                 ]);
-                $messaggio = "Oggetto aggiornato con successo.";
+                $errorMessage = "Oggetto aggiornato con successo.";
             } else {
-                $messaggio = "Errore: compila tutti i campi correttamente.";
+                $errorMessage = "Errore: compila tutti i campi correttamente.";
             }
         }
     }
@@ -92,14 +95,14 @@ if ($selectedId) {
     if ($row) {
         $candidate = Item::itemFromRow($row);
         if ($candidate->user_id !== $currentUserId) {
-            $messaggio = "Accesso negato: questo oggetto non è tuo.";
+            $errorMessage = "Accesso negato: questo oggetto non è tuo.";
         } else {
             $itemToEdit = $candidate;
         }
     }
 }
 
-// Oggetti dell'utente loggato
+
 $listStmt = $pdo->prepare("SELECT * FROM items WHERE user_id = ? ORDER BY idItem DESC");
 $listStmt->execute([$currentUserId]);
 $myItems = array_map(fn($r) => Item::itemFromRow($r), $listStmt->fetchAll(PDO::FETCH_OBJ));
@@ -127,8 +130,8 @@ $myItems = array_map(fn($r) => Item::itemFromRow($r), $listStmt->fetchAll(PDO::F
 
     <h1>Modifica / Elimina oggetti</h1>
 
-    <?php if ($messaggio !== ""): ?>
-        <p><strong><?= htmlspecialchars($messaggio) ?></strong></p>
+    <?php if ($errorMessage !== ""): ?>
+        <p><strong><?= htmlspecialchars($errorMessage) ?></strong></p>
     <?php endif; ?>
 
     <?php if ($itemToEdit !== null): ?>

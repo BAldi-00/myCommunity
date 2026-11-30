@@ -1,14 +1,18 @@
 <?php
 session_start();
 
-$pdo = new PDO(
-    "mysql:host=db;dbname=community;charset=utf8mb4",
+$pdo = new PDO("
+    mysql:host=db;
+    dbname=community;
+    charset=utf8mb4
+    ",
     getenv("DB_USER"),
     getenv("DB_PASSWORD")
 );
+
 $pdo->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
 
-$errore = "";
+$errorMessage = "";
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $username = trim($_POST['username'] ?? '');
@@ -24,10 +28,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         header("Location: index.php");
         exit;
     } else {
-        $errore = "Credenziali non valide.";
+        $errorMessage = "Credenziali non valide.";
     }
 }
 ?>
+
+
 <!DOCTYPE html>
 <html lang="it">
 <head>
@@ -51,17 +57,21 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
     <h1>Login</h1>
 
-    <?php if ($errore !== ""): ?>
-        <p><strong><?= htmlspecialchars($errore) ?></strong></p>
+    <?php if ($errorMessage !== ""): ?>
+        <p><strong><?=htmlspecialchars($errorMessage)?></strong></p>
     <?php endif; ?>
 
     <form action="login.php" method="POST">
+
+        <!-- nome utente -->
         <label for="username">Nome utente:</label><br>
         <input type="text" id="username" name="username" required><br><br>
 
+        <!-- password -->
         <label for="password">Password:</label><br>
         <input type="password" id="password" name="password" required><br><br>
 
+        <!-- invio dati -->
         <input type="submit" value="Accedi">
     </form>
 
