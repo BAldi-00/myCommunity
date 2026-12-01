@@ -287,3 +287,38 @@ input[type="submit"]:hover {
 input[type="submit"]:active {
     transform: translateY(1px);
 }
+
+/* Box errore login / avvisi critici */
+.error-box {
+    background-color: var(--bg-panel);
+    border: 1px solid rgba(255, 59, 59, 0.55);
+    border-left: 4px solid var(--accent-red);
+    padding: 20px 24px;
+    max-width: 560px;
+    margin-top: 14px;
+    box-shadow: 0 6px 24px rgba(0, 0, 0, 0.55);
+}
+
+.error-box p strong {
+    color: var(--accent-red);
+}
+
+.btn-retry {
+    display: inline-block;
+    margin-top: 8px;
+    background-color: transparent;
+    color: var(--accent-amber);
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 13px;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    text-decoration: none;
+    padding: 9px 16px;
+    border: 1px solid var(--accent-amber);
+    transition: all 0.18s ease;
+}
+
+.btn-retry:hover {
+    background-color: var(--accent-amber);
+    color: var(--bg-dark);
+}

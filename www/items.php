@@ -16,17 +16,16 @@ class Item
 
         //idItem da Row esiste e != null
         if (isset($row->idItem)) {
-            $item->idItem = (int)$row->idItem;
+            $item->idItem = $row->idItem;
         }
-
         
-        $item->name = (string)$row->name;
-        $item->category = (string)$row->category;
-        $item->value = (float)$row->value;
-        $item->weight = (float)$row->weight;
-        $item->is_on_blackbuy = (bool)$row->is_on_blackbuy;
-        $item->user_id = (int)$row->user_id;
-        $item->author_name = (string)$row->author_name;
+        $item->name = $row->name;
+        $item->category = $row->category;
+        $item->value = $row->value;
+        $item->weight = $row->weight;
+        $item->is_on_blackbuy = $row->is_on_blackbuy;
+        $item->user_id = $row->user_id;
+        $item->author_name = $row->author_name;
 
         return $item;
     }

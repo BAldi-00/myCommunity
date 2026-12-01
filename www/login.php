@@ -4,7 +4,6 @@ session_start();
 $pdo = new PDO("
     mysql:host=db;
     dbname=community;
-    charset=utf8mb4
     ",
     getenv("DB_USER"),
     getenv("DB_PASSWORD")
@@ -14,21 +13,26 @@ $pdo->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
 
 $errorMessage = "";
 
-if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-    $username = trim($_POST['username'] ?? '');
-    $password = $_POST['password'] ?? '';
+if ($_SERVER["REQUEST_METHOD"] === "POST") {
+    $username = trim($_POST["username"] ?? "");
+    $password = $_POST["password"] ?? "";
 
-    $stmt = $pdo->prepare("SELECT id, username, password_hash FROM users WHERE username = ?");
-    $stmt->execute([$username]);
-    $user = $stmt->fetch(PDO::FETCH_OBJ);
+    $sql = "SELECT id, username, password_hash FROM users WHERE username = ?";
+
+    $query = $pdo->prepare($sql);
+    $query->execute([$username]);
+
+    //recupero utente
+    $user = $query->fetch(PDO::FETCH_OBJ);
 
     if ($user && password_verify($password, $user->password_hash)) {
-        $_SESSION['user_id'] = (int)$user->id;
-        $_SESSION['username'] = $user->username;
+        $_SESSION["user_id"] = $user->id;
+        $_SESSION["username"] = $user->username;
         header("Location: index.php");
         exit;
     } else {
-        $errorMessage = "Credenziali non valide.";
+        header("Location: error.php");
+        exit;
     }
 }
 ?>
@@ -49,8 +53,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     <a href="register.php">Registrazione</a> |
     <a href="insert.php">Inserisci</a> |
     <a href="edit.php">Modifica / Elimina</a>
-    <?php if (isset($_SESSION['user_id'])): ?>
-        | <a href="logout.php">Logout (<?= htmlspecialchars($_SESSION['username'] ?? '') ?>)</a>
+    <?php if (isset($_SESSION["user_id"])): ?>
+        | <a href="logout.php">Logout (<?= htmlspecialchars($_SESSION["username"] ?? "") ?>)</a>
     <?php endif; ?>
 </nav>
 <hr>

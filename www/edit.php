@@ -1,30 +1,30 @@
 <?php
 session_start();
 
-if (!isset($_SESSION['user_id'])) {
+if (!isset($_SESSION["user_id"])) {
     header("Location: login.php");
     exit;
 }
 
-include 'items.php';
+include "items.php";
 
-$pdo = new PDO("
+$pdo = new PDO(
+    "
     mysql:host=db;
     dbname=community;
-    charset=utf8mb4
     ",
     getenv("DB_USER"),
     getenv("DB_PASSWORD")
 );
 $pdo->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
 
-$currentUserId = (int)$_SESSION['user_id'];
+$currentUserId = $_SESSION["user_id"];
 $errorMessage = "";
 $itemToEdit = null;
 
 // Eliminazione tramite ?delete=idItem
-if (isset($_GET['delete'])) {
-    $deleteId = filter_var($_GET['delete'], FILTER_VALIDATE_INT);
+if (isset($_GET["delete"])) {
+    $deleteId = filter_var($_GET["delete"], FILTER_VALIDATE_INT);
     if ($deleteId) {
         $check = $pdo->prepare("SELECT * FROM items WHERE idItem = ?");
         $check->execute([$deleteId]);
@@ -45,13 +45,13 @@ if (isset($_GET['delete'])) {
 }
 
 // Salvataggio modifica tramite POST
-if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['save_edit'])) {
-    $editId = filter_var($_POST['idItem'] ?? null, FILTER_VALIDATE_INT);
-    $name = trim($_POST['name'] ?? '');
-    $category = trim($_POST['category'] ?? '');
-    $value = filter_var($_POST['value'] ?? false, FILTER_VALIDATE_FLOAT);
-    $weight = filter_var($_POST['weight'] ?? false, FILTER_VALIDATE_FLOAT);
-    $is_on_blackbuy = isset($_POST['is_on_blackbuy']) ? 1 : 0;
+if ($_SERVER["REQUEST_METHOD"] === "POST" && isset($_POST["save_edit"])) {
+    $editId = filter_var($_POST["idItem"] ?? null, FILTER_VALIDATE_INT);
+    $name = trim($_POST["name"] ?? "");
+    $category = trim($_POST["category"] ?? "");
+    $value = filter_var($_POST["value"] ?? false, FILTER_VALIDATE_FLOAT);
+    $weight = filter_var($_POST["weight"] ?? false, FILTER_VALIDATE_FLOAT);
+    $is_on_blackbuy = isset($_POST["is_on_blackbuy"]) ? 1 : 0;
 
     if ($editId) {
         $check = $pdo->prepare("SELECT * FROM items WHERE idItem = ?");
@@ -62,7 +62,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['save_edit'])) {
             $target = Item::itemFromRow($row);
             if ($target->user_id !== $currentUserId) {
                 $errorMessage = "Non puoi modificare un oggetto di un altro utente.";
-            } elseif ($name !== '' && $category !== '' && $value !== false && $weight !== false) {
+            } elseif ($name !== "" && $category !== "" && $value !== false && $weight !== false) {
                 $upd = $pdo->prepare(
                     "UPDATE items
                      SET name = ?, category = ?, value = ?, weight = ?, is_on_blackbuy = ?
@@ -86,7 +86,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['save_edit'])) {
 }
 
 // Caricamento oggetto selezionato per modifica (?idItem=...)
-$selectedId = filter_input(INPUT_GET, 'idItem', FILTER_VALIDATE_INT);
+$selectedId = filter_input(INPUT_GET, "idItem", FILTER_VALIDATE_INT);
 if ($selectedId) {
     $stmt = $pdo->prepare("SELECT * FROM items WHERE idItem = ?");
     $stmt->execute([$selectedId]);
@@ -109,24 +109,26 @@ $myItems = array_map(fn($r) => Item::itemFromRow($r), $listStmt->fetchAll(PDO::F
 ?>
 <!DOCTYPE html>
 <html lang="it">
+
 <head>
     <meta charset="UTF-8">
     <title>Thief Simulator - Modifica / Elimina</title>
     <link rel="stylesheet" href="style/style.css">
 </head>
+
 <body>
 
     <nav>
-    <a href="index.php">Home</a> |
-    <a href="login.php">Login</a> |
-    <a href="register.php">Registrazione</a> |
-    <a href="insert.php">Inserisci</a> |
-    <a href="edit.php">Modifica / Elimina</a>
-    <?php if (isset($_SESSION['user_id'])): ?>
-        | <a href="logout.php">Logout (<?= htmlspecialchars($_SESSION['username'] ?? '') ?>)</a>
-    <?php endif; ?>
-</nav>
-<hr>
+        <a href="index.php">Home</a> |
+        <a href="login.php">Login</a> |
+        <a href="register.php">Registrazione</a> |
+        <a href="insert.php">Inserisci</a> |
+        <a href="edit.php">Modifica / Elimina</a>
+        <?php if (isset($_SESSION["user_id"])): ?>
+            | <a href="logout.php">Logout (<?= htmlspecialchars($_SESSION["username"] ?? "") ?>)</a>
+        <?php endif; ?>
+    </nav>
+    <hr>
 
     <h1>Modifica / Elimina oggetti</h1>
 
@@ -152,7 +154,7 @@ $myItems = array_map(fn($r) => Item::itemFromRow($r), $listStmt->fetchAll(PDO::F
             <input type="number" step="0.1" id="weight" name="weight" value="<?= htmlspecialchars((string)$itemToEdit->weight) ?>" required><br><br>
 
             <label>
-                <input type="checkbox" name="is_on_blackbuy" value="1" <?= $itemToEdit->is_on_blackbuy ? 'checked' : '' ?>> Presente su BlackBuy
+                <input type="checkbox" name="is_on_blackbuy" value="1" <?= $itemToEdit->is_on_blackbuy ? "checked" : "" ?>> Presente su BlackBuy
             </label><br><br>
 
             <input type="submit" name="save_edit" value="Salva modifiche">
@@ -174,27 +176,35 @@ $myItems = array_map(fn($r) => Item::itemFromRow($r), $listStmt->fetchAll(PDO::F
             </tr>
         </thead>
         <tbody>
-            <?php if (count($myItems) > 0): ?>
-                <?php foreach ($myItems as $item): ?>
+            <?php
+            if (count($myItems) > 0):
+                foreach ($myItems as $item):
+            ?>
                     <tr>
                         <td><?= htmlspecialchars($item->name) ?></td>
                         <td><?= htmlspecialchars($item->category) ?></td>
-                        <td><?= htmlspecialchars((string)$item->value) ?></td>
-                        <td><?= htmlspecialchars((string)$item->weight) ?></td>
-                        <td><?= $item->is_on_blackbuy ? 'Sì' : 'No' ?></td>
+                        <td><?= htmlspecialchars($item->value) ?></td>
+                        <td><?= htmlspecialchars($item->weight) ?></td>
+                        <td><?= $item->is_on_blackbuy ? "Sì" : "No" ?></td>
                         <td>
-                            <a href="edit.php?idItem=<?= $item->idItem ?>">Modifica</a> |
+                            <a href="edit.php?idItem=<?= $item->idItem ?>">Modifica</a>
+                            |
                             <a href="edit.php?delete=<?= $item->idItem ?>">Elimina</a>
                         </td>
                     </tr>
-                <?php endforeach; ?>
-            <?php else: ?>
+                <?php
+                endforeach;
+            else:
+                ?>
                 <tr>
                     <td colspan="6">Non hai ancora inserito alcun oggetto.</td>
                 </tr>
-            <?php endif; ?>
+            <?php
+            endif;
+            ?>
         </tbody>
     </table>
 
 </body>
+
 </html>
