@@ -1,10 +1,8 @@
 <?php
 session_start();
 
-$pdo = new PDO("
-    mysql:host=db;
-    dbname=community;
-    ",
+$pdo = new PDO(
+    "mysql:host=db;dbname=community",
     getenv("DB_USER"),
     getenv("DB_PASSWORD")
 );
@@ -78,6 +76,9 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
         <!-- invio dati -->
         <input type="submit" value="Accedi">
     </form>
+
+    <br>
+    <p>Non hai un account? <a href="register.php">Registrati qui
 
 </body>
 </html>

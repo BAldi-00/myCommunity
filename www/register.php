@@ -1,10 +1,8 @@
 <?php
 session_start();
 
-$pdo = new PDO("
-    mysql:host=db;
-    dbname=community;
-    ",
+$pdo = new PDO(
+    "mysql:host=db;dbname=community",
     getenv("DB_USER"),
     getenv("DB_PASSWORD")
 );

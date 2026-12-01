@@ -2,19 +2,20 @@
 session_start();
 include "items.php";
 
-$pdo = new PDO("
-    mysql:host=db;
-    dbname=community;
-    ",
+
+$pdo = new PDO(
+    "mysql:host=db;dbname=community",
     getenv("DB_USER"),
     getenv("DB_PASSWORD")
 );
+
 $pdo->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
 
-$sql = "SELECT items.name, items.category, items.value, items.weight, items.is_on_blackbuy, users.username AS author_name
+$sql = "SELECT items.idItem, items.name, items.category, items.value, items.weight, items.is_on_blackbuy, users.username AS author_name
         FROM items
-        LEFT JOIN users ON items.user_id = users.id
+        INNER JOIN users ON items.user_id = users.id
         ORDER BY items.idItem DESC";
+
 
 $query = $pdo->query($sql);
 

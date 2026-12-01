@@ -8,13 +8,12 @@ if (!isset($_SESSION["user_id"])) {
 
 include "items.php";
 
-$pdo = new PDO("
-    mysql:host=db;
-    dbname=community;
-    ",
+$pdo = new PDO(
+    "mysql:host=db;dbname=community",
     getenv("DB_USER"),
     getenv("DB_PASSWORD")
 );
+
 $pdo->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
 
 $errorMessage = "";
