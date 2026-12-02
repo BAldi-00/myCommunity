@@ -45,15 +45,16 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
 <body>
 
     <nav>
-    <a href="index.php">Home</a> |
-    <a href="login.php">Login</a> |
-    <a href="register.php">Registrazione</a> |
-    <a href="insert.php">Inserisci</a> |
-    <a href="edit.php">Modifica / Elimina</a>
-    <?php if (isset($_SESSION["user_id"])): ?>
-        | <a href="logout.php">Logout (<?= htmlspecialchars($_SESSION["username"] ?? "") ?>)</a>
-    <?php endif; ?>
-</nav>
+        <a href="index.php">Home</a> |
+        <a href="houses.php">Case e Quartieri</a> |
+        <a href="login.php">Login</a> |
+        <a href="register.php">Registrazione</a> |
+        <a href="insert.php">Inserisci</a> |
+        <a href="edit.php">Modifica / Elimina</a>
+        <?php if (isset($_SESSION["user_id"])): ?>
+            | <a href="logout.php">Logout (<?= htmlspecialchars($_SESSION["username"] ?? "") ?>)</a>
+        <?php endif; ?>
+    </nav>
 <hr>
 
     <h1>Login</h1>

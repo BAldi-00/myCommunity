@@ -13,6 +13,7 @@ session_start();
 
     <nav>
         <a href="index.php">Home</a> |
+        <a href="houses.php">Case e Quartieri</a> |
         <a href="login.php">Login</a> |
         <a href="register.php">Registrazione</a> |
         <a href="insert.php">Inserisci</a> |

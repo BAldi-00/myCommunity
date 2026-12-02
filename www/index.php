@@ -11,9 +11,11 @@ $pdo = new PDO(
 
 $pdo->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
 
-$sql = "SELECT items.idItem, items.name, items.category, items.value, items.weight, items.is_on_blackbuy, users.username AS author_name
+$sql = "SELECT items.*, users.username AS author_name, houses.name AS house_name, neighborhoods.name AS neighborhood_name
         FROM items
         INNER JOIN users ON items.user_id = users.id
+        LEFT JOIN houses ON items.house_id = houses.id
+        LEFT JOIN neighborhoods ON houses.neighborhood_id = neighborhoods.id
         ORDER BY items.idItem DESC";
 
 
@@ -34,15 +36,16 @@ $currentUserId = isset($_SESSION["user_id"]) ? $_SESSION["user_id"] : null;
 <body>
 
     <nav>
-    <a href="index.php">Home</a> |
-    <a href="login.php">Login</a> |
-    <a href="register.php">Registrazione</a> |
-    <a href="insert.php">Inserisci</a> |
-    <a href="edit.php">Modifica / Elimina</a>
-    <?php if (isset($_SESSION["user_id"])): ?>
-        | <a href="logout.php">Logout (<?= htmlspecialchars($_SESSION["username"] ?? "") ?>)</a>
-    <?php endif; ?>
-</nav>
+        <a href="index.php">Home</a> |
+        <a href="houses.php">Case e Quartieri</a> |
+        <a href="login.php">Login</a> |
+        <a href="register.php">Registrazione</a> |
+        <a href="insert.php">Inserisci</a> |
+        <a href="edit.php">Modifica / Elimina</a>
+        <?php if (isset($_SESSION["user_id"])): ?>
+            | <a href="logout.php">Logout (<?= htmlspecialchars($_SESSION["username"] ?? "") ?>)</a>
+        <?php endif; ?>
+    </nav>
 <hr>
 
     <h1>Thief Simulator</h1>
@@ -63,6 +66,7 @@ $currentUserId = isset($_SESSION["user_id"]) ? $_SESSION["user_id"] : null;
                 <th>Valore ($)</th>
                 <th>Peso (Kg)</th>
                 <th>BlackBuy</th>
+                <th>Casa / Quartiere</th>
                 <th>Autore</th>
             </tr>
         </thead>
@@ -77,6 +81,13 @@ $currentUserId = isset($_SESSION["user_id"]) ? $_SESSION["user_id"] : null;
                         <td><?=htmlspecialchars($item->value)?></td>
                         <td><?=htmlspecialchars($item->weight)?></td>
                         <td><?=$item->is_on_blackbuy ? "Sì" : "No"?></td>
+                        <td>
+                            <?php if ($item->house_name !== null): ?>
+                                <?= htmlspecialchars($item->house_name) ?> (<?= htmlspecialchars($item->neighborhood_name ?? "") ?>)
+                            <?php else: ?>
+                                -
+                            <?php endif; ?>
+                        </td>
                         <td><?=htmlspecialchars($item->author_name ?? "Anonimo")?></td>
                     </tr>
                 <?php 
