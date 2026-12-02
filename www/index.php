@@ -2,7 +2,6 @@
 session_start();
 include "items.php";
 
-
 $pdo = new PDO(
     "mysql:host=db;dbname=community",
     getenv("DB_USER"),
@@ -18,13 +17,8 @@ $sql = "SELECT items.*, users.username AS author_name, houses.name AS house_name
         LEFT JOIN neighborhoods ON houses.neighborhood_id = neighborhoods.id
         ORDER BY items.idItem DESC";
 
-
-$query = $pdo->query($sql);
-
-$rows = $query->fetchAll(PDO::FETCH_OBJ);
-$items = array_map(fn($r) => Item::itemFromRow($r), $rows);
-
-$currentUserId = isset($_SESSION["user_id"]) ? $_SESSION["user_id"] : null;
+$items = array_map(fn($r) => Item::itemFromRow($r), $pdo->query($sql)->fetchAll(PDO::FETCH_OBJ));
+$currentUserId = isset($_SESSION["user_id"]) ? (int)$_SESSION["user_id"] : null;
 ?>
 <!DOCTYPE html>
 <html lang="it">
@@ -34,19 +28,19 @@ $currentUserId = isset($_SESSION["user_id"]) ? $_SESSION["user_id"] : null;
     <link rel="stylesheet" href="style/style.css">
 </head>
 <body>
-
     <nav>
         <a href="index.php">Home</a> |
-        <a href="houses.php">Case e Quartieri</a> |
+        <a href="neighborhoods.php">Quartieri</a> |
+        <a href="houses.php">Case</a> |
         <a href="login.php">Login</a> |
         <a href="register.php">Registrazione</a> |
         <a href="insert.php">Inserisci</a> |
         <a href="edit.php">Modifica / Elimina</a>
-        <?php if (isset($_SESSION["user_id"])): ?>
+        <?php if ($currentUserId !== null): ?>
             | <a href="logout.php">Logout (<?= htmlspecialchars($_SESSION["username"] ?? "") ?>)</a>
         <?php endif; ?>
     </nav>
-<hr>
+    <hr>
 
     <h1>Thief Simulator</h1>
 
@@ -57,7 +51,6 @@ $currentUserId = isset($_SESSION["user_id"]) ? $_SESSION["user_id"] : null;
     <?php endif; ?>
 
     <h2>Elenco degli oggetti</h2>
-
     <table border="1" cellpadding="5" cellspacing="0">
         <thead>
             <tr>
@@ -71,36 +64,26 @@ $currentUserId = isset($_SESSION["user_id"]) ? $_SESSION["user_id"] : null;
             </tr>
         </thead>
         <tbody>
-            <?php 
-            if (count($items) > 0): 
-                foreach ($items as $item): 
-                ?>
+            <?php if (count($items) > 0): ?>
+                <?php foreach ($items as $item): ?>
                     <tr>
-                        <td><?=htmlspecialchars($item->name)?></td>
-                        <td><?=htmlspecialchars($item->category)?></td>
-                        <td><?=htmlspecialchars($item->value)?></td>
-                        <td><?=htmlspecialchars($item->weight)?></td>
-                        <td><?=$item->is_on_blackbuy ? "Sì" : "No"?></td>
+                        <td><?= htmlspecialchars($item->name) ?></td>
+                        <td><?= htmlspecialchars($item->category) ?></td>
+                        <td><?= htmlspecialchars((string)$item->value) ?></td>
+                        <td><?= htmlspecialchars((string)$item->weight) ?></td>
+                        <td><?= $item->is_on_blackbuy ? "Sì" : "No" ?></td>
                         <td>
-                            <?php if ($item->house_name !== null): ?>
-                                <?= htmlspecialchars($item->house_name) ?> (<?= htmlspecialchars($item->neighborhood_name ?? "") ?>)
-                            <?php else: ?>
-                                -
-                            <?php endif; ?>
+                            <?= $item->house_name !== null
+                                ? htmlspecialchars($item->house_name) . " (" . htmlspecialchars($item->neighborhood_name ?? "") . ")"
+                                : "-" ?>
                         </td>
-                        <td><?=htmlspecialchars($item->author_name ?? "Anonimo")?></td>
+                        <td><?= htmlspecialchars($item->author_name ?? "Anonimo") ?></td>
                     </tr>
-                <?php 
-                endforeach; 
-            else: 
-            ?>
-                <tr>
-                    <td colspan="7">Nessun oggetto nel database</td>
-                </tr>
-            <?php endif; 
-            ?>
+                <?php endforeach; ?>
+            <?php else: ?>
+                <tr><td colspan="7">Nessun oggetto nel database</td></tr>
+            <?php endif; ?>
         </tbody>
     </table>
-
 </body>
 </html>
