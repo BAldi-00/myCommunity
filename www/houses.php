@@ -12,10 +12,15 @@ $pdo = new PDO(
 
 $pdo->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
 
-$currentUserId = isset($_SESSION["user_id"]) ? $_SESSION["user_id"] : null;
+$currentUserId = isset($_SESSION["user_id"]) ? (int)$_SESSION["user_id"] : null;
 
-// Inserimento Quartiere (solo loggati)
-if ($_SERVER["REQUEST_METHOD"] === "POST" && isset($_POST["add_neighborhood"]) && $currentUserId !== null) {
+// Inserimento Quartiere (solo utenti autenticati)
+if ($_SERVER["REQUEST_METHOD"] === "POST" && isset($_POST["add_neighborhood"])) {
+    if ($currentUserId === null) {
+        header("Location: login.php");
+        exit;
+    }
+
     $nName = trim($_POST["n_name"] ?? "");
     $securityLevel = trim($_POST["security_level"] ?? "Media");
     $description = trim($_POST["description"] ?? "");
@@ -30,8 +35,13 @@ if ($_SERVER["REQUEST_METHOD"] === "POST" && isset($_POST["add_neighborhood"]) &
     }
 }
 
-// Inserimento Casa (solo loggati)
-if ($_SERVER["REQUEST_METHOD"] === "POST" && isset($_POST["add_house"]) && $currentUserId !== null) {
+// Inserimento Casa (solo utenti autenticati)
+if ($_SERVER["REQUEST_METHOD"] === "POST" && isset($_POST["add_house"])) {
+    if ($currentUserId === null) {
+        header("Location: login.php");
+        exit;
+    }
+
     $hName = trim($_POST["h_name"] ?? "");
     $neighborhoodId = filter_var($_POST["neighborhood_id"] ?? false, FILTER_VALIDATE_INT);
     $difficulty = trim($_POST["difficulty"] ?? "Normale");
@@ -54,14 +64,28 @@ if ($_SERVER["REQUEST_METHOD"] === "POST" && isset($_POST["add_house"]) && $curr
     }
 }
 
-// Eliminazione Casa (solo proprietario)
-if (isset($_GET["delete_house"]) && $currentUserId !== null) {
+// Eliminazione Casa (verifica autenticazione e proprietà sul record)
+if (isset($_GET["delete_house"])) {
+    if ($currentUserId === null) {
+        header("Location: login.php");
+        exit;
+    }
+
     $deleteId = filter_var($_GET["delete_house"], FILTER_VALIDATE_INT);
     if ($deleteId) {
-        $del = $pdo->prepare("DELETE FROM houses WHERE id = ? AND user_id = ?");
-        $del->execute([$deleteId, $currentUserId]);
-        header("Location: houses.php");
-        exit;
+        $check = $pdo->prepare("SELECT * FROM houses WHERE id = ?");
+        $check->execute([$deleteId]);
+        $row = $check->fetch(PDO::FETCH_OBJ);
+
+        if ($row) {
+            $targetHouse = House::houseFromRow($row);
+            if ($targetHouse->user_id === $currentUserId) {
+                $del = $pdo->prepare("DELETE FROM houses WHERE id = ? AND user_id = ?");
+                $del->execute([$deleteId, $currentUserId]);
+                header("Location: houses.php");
+                exit;
+            }
+        }
     }
 }
 
@@ -92,7 +116,7 @@ $houses = array_map(fn($r) => House::houseFromRow($r), $hQuery->fetchAll(PDO::FE
     <a href="register.php">Registrazione</a> |
     <a href="insert.php">Inserisci</a> |
     <a href="edit.php">Modifica / Elimina</a>
-    <?php if (isset($_SESSION["user_id"])): ?>
+    <?php if ($currentUserId !== null): ?>
         | <a href="logout.php">Logout (<?= htmlspecialchars($_SESSION["username"] ?? "") ?>)</a>
     <?php endif; ?>
 </nav>

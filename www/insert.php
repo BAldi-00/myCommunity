@@ -23,6 +23,8 @@ $hQuery = $pdo->query(
      INNER JOIN neighborhoods ON houses.neighborhood_id = neighborhoods.id
      ORDER BY neighborhoods.name ASC, houses.name ASC"
 );
+
+
 $houses = array_map(fn($r) => House::houseFromRow($r), $hQuery->fetchAll(PDO::FETCH_OBJ));
 
 if ($_SERVER["REQUEST_METHOD"] === "POST") {
@@ -84,6 +86,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
 
 
     <form action="insert.php" method="POST">
+
         <label for="name">Nome:</label><br>
         <input type="text" id="name" name="name" required><br><br>
 
@@ -98,10 +101,10 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
 
         <label for="house_id">Casa (opzionale):</label><br>
         <select id="house_id" name="house_id">
-            <option value="">-- Nessuna casa --</option>
+            <option value="">None</option>
             <?php foreach ($houses as $house): ?>
                 <option value="<?= $house->id ?>">
-                    <?= htmlspecialchars($house->name) ?> (<?= htmlspecialchars($house->neighborhood_name ?? "") ?>)
+                    <?= htmlspecialchars($house->name) ?> ( <?=htmlspecialchars($house->neighborhood_name ?? "")?> ) //112 (nome quartiere)
                 </option>
             <?php endforeach; ?>
         </select><br><br>

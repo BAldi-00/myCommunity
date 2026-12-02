@@ -17,7 +17,7 @@ $pdo = new PDO(
 
 $pdo->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
 
-$currentUserId = $_SESSION["user_id"];
+$currentUserId = (int)$_SESSION["user_id"];
 $itemToEdit = null;
 
 $hQuery = $pdo->query(
