@@ -9,27 +9,22 @@ $pdo = new PDO(
 
 $pdo->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
 
-$errorMessage = "";
 
 if ($_SERVER["REQUEST_METHOD"] === "POST") {
     $username = trim($_POST["username"] ?? "");
     $password = $_POST["password"] ?? "";
 
-    if ($username === "" || $password === "") {
-        $errorMessage = "Inserisci nome utente e password.";
-    } else {
+    if ($username !== "" && $password !== "") {
         $sql = "SELECT id FROM users WHERE username = ?";
 
         $check = $pdo->prepare($sql);
         $check->execute([$username]);
 
-        if ($check->fetch(PDO::FETCH_OBJ)) {
-            $errorMessage = "Nome utente già esistente.";
-        } else {
+        if (!$check->fetch(PDO::FETCH_OBJ)) 
+        {
             $hash = password_hash($password, PASSWORD_DEFAULT);
             $ins = $pdo->prepare("INSERT INTO users (username, password_hash) VALUES (?, ?)");
             $ins->execute([$username, $hash]);
-            $errorMessage = "Registrazione completata. Ora puoi effettuare il login.";
         }
     }
 }
@@ -51,7 +46,6 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
     <a href="register.php">Registrazione</a> |
     <a href="insert.php">Inserisci</a> |
     <a href="edit.php">Modifica / Elimina</a>
-    <!-- aggiunge pulsante logout se l utente è loggato -->
     <?php if (isset($_SESSION["user_id"])): ?>
         | <a href="logout.php">Logout (<?= htmlspecialchars($_SESSION["username"] ?? "") ?>)</a>
     <?php endif; ?>
@@ -60,10 +54,6 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
 <hr>
 
     <h1>Registrazione</h1>
-
-    <?php if ($errorMessage !== ""): ?>
-        <p><strong><?=htmlspecialchars($errorMessage)?></strong></p>
-    <?php endif; ?>
 
     <form action="register.php" method="POST">
         

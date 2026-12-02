@@ -16,7 +16,6 @@ $pdo = new PDO(
 
 $pdo->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
 
-$errorMessage = "";
 
 if ($_SERVER["REQUEST_METHOD"] === "POST") {
     $item = new Item();
@@ -43,12 +42,11 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
             $item->is_on_blackbuy ? 1 : 0,
             $item->user_id
         ]);
-        $errorMessage = "Oggetto inserito con successo!";
-    } else {
-        $errorMessage = "Errore: compila tutti i campi correttamente.";
     }
 }
 ?>
+
+
 <!DOCTYPE html>
 <html lang="it">
 <head>
@@ -72,9 +70,6 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
 
     <h1>Inserisci un nuovo oggetto</h1>
 
-    <?php if ($errorMessage !== ""): ?>
-        <p><strong><?= htmlspecialchars($errorMessage) ?></strong></p>
-    <?php endif; ?>
 
     <form action="insert.php" method="POST">
         <label for="name">Nome:</label><br>

@@ -17,7 +17,6 @@ $pdo = new PDO(
 $pdo->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
 
 $currentUserId = $_SESSION["user_id"];
-$errorMessage = "";
 $itemToEdit = null;
 
 // Eliminazione tramite ?delete=idItem
@@ -30,9 +29,7 @@ if (isset($_GET["delete"])) {
 
         if ($row) {
             $target = Item::itemFromRow($row);
-            if ($target->user_id !== $currentUserId) {
-                $errorMessage = "Non puoi eliminare un oggetto di un altro utente.";
-            } else {
+            if ($target->user_id === $currentUserId) {
                 $del = $pdo->prepare("DELETE FROM items WHERE idItem = ? AND user_id = ?");
                 $del->execute([$deleteId, $currentUserId]);
                 header("Location: edit.php");
@@ -58,9 +55,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST" && isset($_POST["save_edit"])) {
 
         if ($row) {
             $target = Item::itemFromRow($row);
-            if ($target->user_id !== $currentUserId) {
-                $errorMessage = "Non puoi modificare un oggetto di un altro utente.";
-            } elseif ($name !== "" && $category !== "" && $value !== false && $weight !== false) {
+            if ($target->user_id === $currentUserId && $name !== "" && $category !== "" && $value !== false && $weight !== false) {
                 $upd = $pdo->prepare(
                     "UPDATE items
                      SET name = ?, category = ?, value = ?, weight = ?, is_on_blackbuy = ?
@@ -75,9 +70,6 @@ if ($_SERVER["REQUEST_METHOD"] === "POST" && isset($_POST["save_edit"])) {
                     $editId,
                     $currentUserId
                 ]);
-                $errorMessage = "Oggetto aggiornato con successo.";
-            } else {
-                $errorMessage = "Errore: compila tutti i campi correttamente.";
             }
         }
     }
@@ -92,19 +84,18 @@ if ($selectedId) {
 
     if ($row) {
         $candidate = Item::itemFromRow($row);
-        if ($candidate->user_id !== $currentUserId) {
-            $errorMessage = "Accesso negato: questo oggetto non è tuo.";
-        } else {
+        if ($candidate->user_id === $currentUserId) {
             $itemToEdit = $candidate;
         }
     }
 }
 
-
 $listStmt = $pdo->prepare("SELECT * FROM items WHERE user_id = ? ORDER BY idItem DESC");
 $listStmt->execute([$currentUserId]);
 $myItems = array_map(fn($r) => Item::itemFromRow($r), $listStmt->fetchAll(PDO::FETCH_OBJ));
 ?>
+
+
 <!DOCTYPE html>
 <html lang="it">
 
@@ -129,10 +120,6 @@ $myItems = array_map(fn($r) => Item::itemFromRow($r), $listStmt->fetchAll(PDO::F
     <hr>
 
     <h1>Modifica / Elimina oggetti</h1>
-
-    <?php if ($errorMessage !== ""): ?>
-        <p><strong><?= htmlspecialchars($errorMessage) ?></strong></p>
-    <?php endif; ?>
 
     <?php if ($itemToEdit !== null): ?>
         <h2>Modifica oggetto</h2>

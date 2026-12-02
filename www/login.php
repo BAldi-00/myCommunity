@@ -9,7 +9,6 @@ $pdo = new PDO(
 
 $pdo->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
 
-$errorMessage = "";
 
 if ($_SERVER["REQUEST_METHOD"] === "POST") {
     $username = trim($_POST["username"] ?? "");
@@ -58,10 +57,6 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
 <hr>
 
     <h1>Login</h1>
-
-    <?php if ($errorMessage !== ""): ?>
-        <p><strong><?=htmlspecialchars($errorMessage)?></strong></p>
-    <?php endif; ?>
 
     <form action="login.php" method="POST">
 
