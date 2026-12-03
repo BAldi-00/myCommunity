@@ -15,7 +15,6 @@ $currentUserId = isset($_SESSION["user_id"]) ? (int)$_SESSION["user_id"] : null;
 
 if ($_SERVER["REQUEST_METHOD"] === "POST" && $currentUserId !== null) {
 
-    //sistema i dati ricevuti dal form con trim
     $name = trim($_POST["name"] ?? "");
     $securityLevel = trim($_POST["security_level"] ?? "Media");
     $description = trim($_POST["description"] ?? "");
@@ -28,10 +27,9 @@ if ($_SERVER["REQUEST_METHOD"] === "POST" && $currentUserId !== null) {
     }
 }
 
-//salva i quartieri
 $neighborhoods = array_map(
-    fn($r) => Neighborhood::neighborhoodFromRow($r),
-    $pdo->query("SELECT * FROM neighborhoods ORDER BY name ASC")->fetchAll(PDO::FETCH_OBJ)
+    fn($r) => new Neighborhood($r),
+    $pdo->query("SELECT * FROM neighborhoods ORDER BY name ASC")->fetchAll(PDO::FETCH_ASSOC)
 );
 
 
@@ -90,7 +88,7 @@ $neighborhoods = array_map(
             <?php if (count($neighborhoods) > 0): ?>
                 <?php foreach ($neighborhoods as $n): ?>
                     <tr>
-                        <td><?= htmlspecialchars($n->name) ?></td>
+                        <td><?= htmlspecialchars((string)$n) ?></td>
                         <td><?= htmlspecialchars($n->security_level) ?></td>
                         <td><?= htmlspecialchars($n->description ?? "-") ?></td>
                     </tr>

@@ -13,12 +13,10 @@ $pdo = new PDO(
 
 $pdo->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
 
-//imposta ID utente corrente se loggato else null
 $currentUserId = isset($_SESSION["user_id"]) ? (int)$_SESSION["user_id"] : null;
 
 if ($_SERVER["REQUEST_METHOD"] === "POST" && $currentUserId !== null) {
 
-    //prende dati e sistema
     $name = trim($_POST["name"] ?? "");
     $neighborhoodId = filter_var($_POST["neighborhood_id"] ?? false, FILTER_VALIDATE_INT);
     $difficulty = trim($_POST["difficulty"] ?? "Normale");
@@ -37,26 +35,30 @@ if ($_SERVER["REQUEST_METHOD"] === "POST" && $currentUserId !== null) {
 if (isset($_GET["delete"]) && $currentUserId !== null) {
     $deleteId = filter_var($_GET["delete"], FILTER_VALIDATE_INT);
     if ($deleteId) {
-        $pdo->prepare("DELETE FROM houses WHERE id = ? AND user_id = ?")->execute([$deleteId, $currentUserId]);
+        $stmt = $pdo->prepare("SELECT * FROM houses WHERE id = ? AND user_id = ?");
+        $stmt->execute([$deleteId, $currentUserId]);
+        $row = $stmt->fetch(PDO::FETCH_ASSOC);
+        if ($row) {
+            $houseToDelete = new House($row);
+            $houseToDelete->delete($pdo);
+        }
         header("Location: houses.php");
         exit;
     }
 }
 
-//converto i quartieri
 $neighborhoods = array_map(
-    fn($r) => Neighborhood::neighborhoodFromRow($r),
-    $pdo->query("SELECT * FROM neighborhoods ORDER BY name ASC")->fetchAll(PDO::FETCH_OBJ)
+    fn($r) => new Neighborhood($r),
+    $pdo->query("SELECT * FROM neighborhoods ORDER BY name ASC")->fetchAll(PDO::FETCH_ASSOC)
 );
 
-//converto case
 $houses = array_map(
-    fn($r) => House::houseFromRow($r),
+    fn($r) => new House($r),
     $pdo->query("SELECT houses.*, neighborhoods.name AS neighborhood_name, users.username AS author_name
                  FROM houses
                  INNER JOIN neighborhoods ON houses.neighborhood_id = neighborhoods.id
                  INNER JOIN users ON houses.user_id = users.id
-                 ORDER BY neighborhoods.name ASC, houses.name ASC")->fetchAll(PDO::FETCH_OBJ)
+                 ORDER BY neighborhoods.name ASC, houses.name ASC")->fetchAll(PDO::FETCH_ASSOC)
 );
 
 
@@ -95,7 +97,7 @@ $houses = array_map(
             <select id="neighborhood_id" name="neighborhood_id" required>
                 <option value=""> Quartiere </option>
                 <?php foreach ($neighborhoods as $n): ?>
-                    <option value="<?= $n->id ?>"><?= htmlspecialchars($n->name) ?> (<?= htmlspecialchars($n->security_level) ?>)</option>
+                    <option value="<?= $n->id ?>"><?= htmlspecialchars((string)$n) ?> (<?= htmlspecialchars($n->security_level) ?>)</option>
                 <?php endforeach; ?>
             </select><br><br>
 
@@ -126,11 +128,11 @@ $houses = array_map(
             <?php if (count($houses) > 0): ?>
                 <?php foreach ($houses as $house): ?>
                     <tr>
-                        <td><?= htmlspecialchars($house->name) ?></td>
+                        <td><?= htmlspecialchars((string)$house) ?></td>
                         <td><?= htmlspecialchars($house->neighborhood_name ?? "-") ?></td>
                         <td><?= htmlspecialchars($house->difficulty) ?></td>
                         <td><?= htmlspecialchars($house->notes ?? "-") ?></td>
-                        <td><?= htmlspecialchars($house->author_name) ?></td>
+                        <td><?= htmlspecialchars($house->author_name ?? "-") ?></td>
                         <td>
                             <?php if ($currentUserId !== null && $house->user_id === $currentUserId): ?>
                                 <a href="houses.php?delete=<?= $house->id ?>">Elimina</a>

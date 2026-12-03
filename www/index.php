@@ -1,6 +1,6 @@
 <?php
 session_start();
-include "items.php";
+include "Item.php";
 
 $pdo = new PDO(
     "mysql:host=db;dbname=community",
@@ -17,7 +17,7 @@ $sql = "SELECT items.*, users.username AS author_name, houses.name AS house_name
         LEFT JOIN neighborhoods ON houses.neighborhood_id = neighborhoods.id
         ORDER BY items.idItem DESC";
 
-$items = array_map(fn($r) => Item::itemFromRow($r), $pdo->query($sql)->fetchAll(PDO::FETCH_OBJ));
+$items = array_map(fn($r) => new Item($r), $pdo->query($sql)->fetchAll(PDO::FETCH_ASSOC));
 $currentUserId = isset($_SESSION["user_id"]) ? (int)$_SESSION["user_id"] : null;
 ?>
 <!DOCTYPE html>
@@ -67,7 +67,7 @@ $currentUserId = isset($_SESSION["user_id"]) ? (int)$_SESSION["user_id"] : null;
             <?php if (count($items) > 0): ?>
                 <?php foreach ($items as $item): ?>
                     <tr>
-                        <td><?= htmlspecialchars($item->name) ?></td>
+                        <td><?= htmlspecialchars((string)$item) ?></td>
                         <td><?= htmlspecialchars($item->category) ?></td>
                         <td><?= htmlspecialchars((string)$item->value) ?></td>
                         <td><?= htmlspecialchars((string)$item->weight) ?></td>

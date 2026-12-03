@@ -5,7 +5,7 @@ if (!isset($_SESSION["user_id"])) {
     exit;
 }
 
-include "items.php";
+include "Item.php";
 include "House.php";
 
 $pdo = new PDO(
@@ -18,13 +18,12 @@ $pdo->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
 
 $currentUserId = (int)$_SESSION["user_id"];
 
-//converto case
 $houses = array_map(
-    fn($r) => House::houseFromRow($r),
+    fn($r) => new House($r),
     $pdo->query("SELECT houses.*, neighborhoods.name AS neighborhood_name
                  FROM houses
                  INNER JOIN neighborhoods ON houses.neighborhood_id = neighborhoods.id
-                 ORDER BY neighborhoods.name ASC, houses.name ASC")->fetchAll(PDO::FETCH_OBJ)
+                 ORDER BY neighborhoods.name ASC, houses.name ASC")->fetchAll(PDO::FETCH_ASSOC)
 );
 
 
@@ -86,7 +85,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
             <option value="">Nessuna</option>
             <?php foreach ($houses as $house): ?>
                 <option value="<?= $house->id ?>">
-                    <?= htmlspecialchars($house->name) ?> (<?= htmlspecialchars($house->neighborhood_name ?? "") ?>)
+                    <?= htmlspecialchars((string)$house) ?> (<?= htmlspecialchars($house->neighborhood_name ?? "") ?>)
                 </option>
             <?php endforeach; ?>
         </select><br><br>

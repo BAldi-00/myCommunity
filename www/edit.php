@@ -7,7 +7,7 @@ if (!isset($_SESSION["user_id"])) {
     exit;
 }
 
-include "items.php";
+include "Item.php";
 include "House.php";
 
 
@@ -23,17 +23,23 @@ $currentUserId = (int)$_SESSION["user_id"];
 $itemToEdit = null;
 
 $houses = array_map(
-    fn($r) => House::houseFromRow($r),
+    fn($r) => new House($r),
     $pdo->query("SELECT houses.*, neighborhoods.name AS neighborhood_name
                  FROM houses
                  INNER JOIN neighborhoods ON houses.neighborhood_id = neighborhoods.id
-                 ORDER BY neighborhoods.name ASC, houses.name ASC")->fetchAll(PDO::FETCH_OBJ)
+                 ORDER BY neighborhoods.name ASC, houses.name ASC")->fetchAll(PDO::FETCH_ASSOC)
 );
 
 if (isset($_GET["delete"])) {
     $deleteId = filter_var($_GET["delete"], FILTER_VALIDATE_INT);
     if ($deleteId) {
-        $pdo->prepare("DELETE FROM items WHERE idItem = ? AND user_id = ?")->execute([$deleteId, $currentUserId]);
+        $stmt = $pdo->prepare("SELECT * FROM items WHERE idItem = ? AND user_id = ?");
+        $stmt->execute([$deleteId, $currentUserId]);
+        $row = $stmt->fetch(PDO::FETCH_ASSOC);
+        if ($row) {
+            $itemToDelete = new Item($row);
+            $itemToDelete->delete($pdo);
+        }
         header("Location: edit.php");
         exit;
     }
@@ -49,22 +55,23 @@ if ($_SERVER["REQUEST_METHOD"] === "POST" && isset($_POST["save_edit"])) {
     $houseId = filter_var($_POST["house_id"] ?? "", FILTER_VALIDATE_INT) ?: null;
 
     if ($editId && $name !== "" && $category !== "" && $value !== false && $weight !== false) {
-        $pdo->prepare(
-            "UPDATE items
-             SET name = ?, category = ?, value = ?, weight = ?, is_on_blackbuy = ?, house_id = ?
-             WHERE idItem = ? AND user_id = ?"
-        )->execute([$name, $category, $value, $weight, $isOnBlackbuy, $houseId, $editId, $currentUserId]);
+        $stmt = $pdo->prepare("SELECT * FROM items WHERE idItem = ? AND user_id = ?");
+        $stmt->execute([$editId, $currentUserId]);
+        $row = $stmt->fetch(PDO::FETCH_ASSOC);
+        if ($row) {
+            $targetItem = new Item($row);
+            $targetItem->update($pdo, $name, $category, (float)$value, (float)$weight, $isOnBlackbuy, $houseId);
+        }
     }
 }
 
-//ottiene ID dell oggetto da modificare + check se l oggetto appartiene all utente loggato
 $selectedId = filter_var($_GET["idItem"] ?? false, FILTER_VALIDATE_INT);
 if ($selectedId) {
     $query = $pdo->prepare("SELECT * FROM items WHERE idItem = ? AND user_id = ?");
     $query->execute([$selectedId, $currentUserId]);
-    $row = $query->fetch(PDO::FETCH_OBJ);
+    $row = $query->fetch(PDO::FETCH_ASSOC);
     if ($row) {
-        $itemToEdit = Item::itemFromRow($row);
+        $itemToEdit = new Item($row);
     }
 }
 
@@ -78,8 +85,8 @@ $Query = $pdo->prepare(
 );
 $Query->execute([$currentUserId]);
 $myItems = array_map(
-    fn($r) => Item::itemFromRow($r),
-    $Query->fetchAll(PDO::FETCH_OBJ));
+    fn($r) => new Item($r),
+    $Query->fetchAll(PDO::FETCH_ASSOC));
 ?>
 
 
@@ -111,7 +118,7 @@ $myItems = array_map(
             <input type="hidden" name="idItem" value="<?= $itemToEdit->idItem ?>">
 
             <label for="name">Nome:</label><br>
-            <input type="text" id="name" name="name" value="<?= htmlspecialchars($itemToEdit->name) ?>" required><br><br>
+            <input type="text" id="name" name="name" value="<?= htmlspecialchars((string)$itemToEdit) ?>" required><br><br>
 
             <label for="category">Categoria:</label><br>
             <input type="text" id="category" name="category" value="<?= htmlspecialchars($itemToEdit->category) ?>" required><br><br>
@@ -127,7 +134,7 @@ $myItems = array_map(
                 <option value="">Nessuna</option>
                 <?php foreach ($houses as $house): ?>
                     <option value="<?= $house->id ?>" <?= $itemToEdit->house_id === $house->id ? "selected" : "" ?>>
-                        <?= htmlspecialchars($house->name) ?> (<?= htmlspecialchars($house->neighborhood_name ?? "") ?>)
+                        <?= htmlspecialchars((string)$house) ?> (<?= htmlspecialchars($house->neighborhood_name ?? "") ?>)
                     </option>
                 <?php endforeach; ?>
             </select><br><br>
@@ -158,7 +165,7 @@ $myItems = array_map(
             <?php if (count($myItems) > 0): ?>
                 <?php foreach ($myItems as $item): ?>
                     <tr>
-                        <td><?= htmlspecialchars($item->name) ?></td>
+                        <td><?= htmlspecialchars((string)$item) ?></td>
                         <td><?= htmlspecialchars($item->category) ?></td>
                         <td><?= htmlspecialchars((string)$item->value) ?></td>
                         <td><?= htmlspecialchars((string)$item->weight) ?></td>
