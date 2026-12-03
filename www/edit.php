@@ -10,6 +10,7 @@ if (!isset($_SESSION["user_id"])) {
 include "items.php";
 include "House.php";
 
+
 $pdo = new PDO(
     "mysql:host=db;dbname=community",
     getenv("DB_USER"),
