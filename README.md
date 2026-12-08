@@ -1,6 +1,5 @@
 # My Community di THIEF SIMULATOR
 
---
 
 ## QUERY CREAZIONE TABELLE:
 
