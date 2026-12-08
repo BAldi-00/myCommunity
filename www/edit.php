@@ -1,7 +1,7 @@
 <?php
 session_start();
 
-
+// controllo login --> rimanda al login se l'utente non e' autenticato
 if (!isset($_SESSION["user_id"])) {
     header("Location: login.php");
     exit;
@@ -10,18 +10,18 @@ if (!isset($_SESSION["user_id"])) {
 include "classes/Item.php";
 include "classes/House.php";
 
-
+// connessione al db --> apre la connessione pdo
 $pdo = new PDO(
     "mysql:host=db;dbname=community",
     getenv("DB_USER"),
     getenv("DB_PASSWORD")
 );
-
 $pdo->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
 
 $currentUserId = (int)$_SESSION["user_id"];
 $itemToEdit = null;
 
+// elenco case --> serve per popolare la select nel form di modifica
 $houses = array_map(
     fn($r) => new House($r),
     $pdo->query("SELECT houses.*, neighborhoods.name AS neighborhood_name
@@ -30,6 +30,7 @@ $houses = array_map(
                  ORDER BY neighborhoods.name ASC, houses.name ASC")->fetchAll(PDO::FETCH_ASSOC)
 );
 
+// eliminazione oggetto --> carica l'oggetto dell'utente e chiama delete()
 if (isset($_GET["delete"])) {
     $deleteId = filter_var($_GET["delete"], FILTER_VALIDATE_INT);
     if ($deleteId) {
@@ -37,14 +38,14 @@ if (isset($_GET["delete"])) {
         $stmt->execute([$deleteId, $currentUserId]);
         $row = $stmt->fetch(PDO::FETCH_ASSOC);
         if ($row) {
-            $itemToDelete = new Item($row);
-            $itemToDelete->delete($pdo);
+            (new Item($row))->delete($pdo);
         }
         header("Location: edit.php");
         exit;
     }
 }
 
+// salvataggio modifica --> carica l'oggetto dell'utente e chiama update()
 if ($_SERVER["REQUEST_METHOD"] === "POST" && isset($_POST["save_edit"])) {
     $editId = filter_var($_POST["idItem"] ?? null, FILTER_VALIDATE_INT);
     $name = trim($_POST["name"] ?? "");
@@ -59,12 +60,12 @@ if ($_SERVER["REQUEST_METHOD"] === "POST" && isset($_POST["save_edit"])) {
         $stmt->execute([$editId, $currentUserId]);
         $row = $stmt->fetch(PDO::FETCH_ASSOC);
         if ($row) {
-            $targetItem = new Item($row);
-            $targetItem->update($pdo, $name, $category, (float)$value, (float)$weight, $isOnBlackbuy, $houseId);
+            (new Item($row))->update($pdo, $name, $category, (float)$value, (float)$weight, $isOnBlackbuy, $houseId);
         }
     }
 }
 
+// oggetto da modificare --> recupera il record selezionato se appartiene all'utente
 $selectedId = filter_var($_GET["idItem"] ?? false, FILTER_VALIDATE_INT);
 if ($selectedId) {
     $query = $pdo->prepare("SELECT * FROM items WHERE idItem = ? AND user_id = ?");
@@ -75,7 +76,8 @@ if ($selectedId) {
     }
 }
 
-$Query = $pdo->prepare(
+// oggetti utente --> legge tutti gli oggetti creati dall'utente corrente
+$query = $pdo->prepare(
     "SELECT items.*, houses.name AS house_name, neighborhoods.name AS neighborhood_name
      FROM items
      LEFT JOIN houses ON items.house_id = houses.id
@@ -83,13 +85,9 @@ $Query = $pdo->prepare(
      WHERE items.user_id = ?
      ORDER BY items.idItem DESC"
 );
-$Query->execute([$currentUserId]);
-$myItems = array_map(
-    fn($r) => new Item($r),
-    $Query->fetchAll(PDO::FETCH_ASSOC));
+$query->execute([$currentUserId]);
+$myItems = array_map(fn($r) => new Item($r), $query->fetchAll(PDO::FETCH_ASSOC));
 ?>
-
-
 <!DOCTYPE html>
 <html lang="it">
 <head>

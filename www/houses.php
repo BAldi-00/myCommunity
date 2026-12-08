@@ -1,37 +1,36 @@
 <?php
 session_start();
 
-
 include "classes/Neighborhood.php";
 include "classes/House.php";
 
+// connessione al db --> apre la connessione pdo
 $pdo = new PDO(
     "mysql:host=db;dbname=community",
     getenv("DB_USER"),
     getenv("DB_PASSWORD")
 );
-
 $pdo->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
 
+// utente corrente --> recupera l'id dalla sessione se loggato
 $currentUserId = isset($_SESSION["user_id"]) ? (int)$_SESSION["user_id"] : null;
 
+// inserimento casa --> salva una nuova casa se arriva una post
 if ($_SERVER["REQUEST_METHOD"] === "POST" && $currentUserId !== null) {
-
     $name = trim($_POST["name"] ?? "");
     $neighborhoodId = filter_var($_POST["neighborhood_id"] ?? false, FILTER_VALIDATE_INT);
     $difficulty = trim($_POST["difficulty"] ?? "Normale");
     $notes = trim($_POST["notes"] ?? "");
 
-
     if ($name !== "" && $neighborhoodId) {
         $pdo->prepare("INSERT INTO houses (neighborhood_id, user_id, name, difficulty, notes) VALUES (?, ?, ?, ?, ?)")
             ->execute([$neighborhoodId, $currentUserId, $name, $difficulty, $notes !== "" ? $notes : null]);
         header("Location: houses.php");
-
         exit;
     }
 }
 
+// eliminazione casa --> carica l'oggetto casa e chiama delete()
 if (isset($_GET["delete"]) && $currentUserId !== null) {
     $deleteId = filter_var($_GET["delete"], FILTER_VALIDATE_INT);
     if ($deleteId) {
@@ -39,19 +38,20 @@ if (isset($_GET["delete"]) && $currentUserId !== null) {
         $stmt->execute([$deleteId, $currentUserId]);
         $row = $stmt->fetch(PDO::FETCH_ASSOC);
         if ($row) {
-            $houseToDelete = new House($row);
-            $houseToDelete->delete($pdo);
+            (new House($row))->delete($pdo);
         }
         header("Location: houses.php");
         exit;
     }
 }
 
+// lettura quartieri --> trasforma ogni riga in oggetto neighborhood
 $neighborhoods = array_map(
     fn($r) => new Neighborhood($r),
     $pdo->query("SELECT * FROM neighborhoods ORDER BY name ASC")->fetchAll(PDO::FETCH_ASSOC)
 );
 
+// lettura case --> trasforma ogni riga con join in oggetto house
 $houses = array_map(
     fn($r) => new House($r),
     $pdo->query("SELECT houses.*, neighborhoods.name AS neighborhood_name, users.username AS author_name
@@ -60,8 +60,6 @@ $houses = array_map(
                  INNER JOIN users ON houses.user_id = users.id
                  ORDER BY neighborhoods.name ASC, houses.name ASC")->fetchAll(PDO::FETCH_ASSOC)
 );
-
-
 ?>
 <!DOCTYPE html>
 <html lang="it">

@@ -3,18 +3,19 @@ session_start();
 
 include "classes/Neighborhood.php";
 
+// connessione al db --> apre la connessione pdo
 $pdo = new PDO(
     "mysql:host=db;dbname=community",
     getenv("DB_USER"),
     getenv("DB_PASSWORD")
 );
+$pdo->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
 
-    $pdo->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
-
+// utente corrente --> recupera l'id dalla sessione se loggato
 $currentUserId = isset($_SESSION["user_id"]) ? (int)$_SESSION["user_id"] : null;
 
+// inserimento quartiere --> salva un nuovo quartiere se arriva una post
 if ($_SERVER["REQUEST_METHOD"] === "POST" && $currentUserId !== null) {
-
     $name = trim($_POST["name"] ?? "");
     $securityLevel = trim($_POST["security_level"] ?? "Media");
     $description = trim($_POST["description"] ?? "");
@@ -27,12 +28,11 @@ if ($_SERVER["REQUEST_METHOD"] === "POST" && $currentUserId !== null) {
     }
 }
 
+// lettura quartieri --> trasforma ogni riga in oggetto neighborhood
 $neighborhoods = array_map(
     fn($r) => new Neighborhood($r),
     $pdo->query("SELECT * FROM neighborhoods ORDER BY name ASC")->fetchAll(PDO::FETCH_ASSOC)
 );
-
-
 ?>
 <!DOCTYPE html>
 <html lang="it">

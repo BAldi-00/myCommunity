@@ -1,36 +1,30 @@
 <?php
 session_start();
 
+// connessione al db --> apre la connessione pdo
 $pdo = new PDO(
     "mysql:host=db;dbname=community",
     getenv("DB_USER"),
     getenv("DB_PASSWORD")
 );
-
 $pdo->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
 
-
+// registrazione utente --> crea l'utente se lo username non esiste gia'
 if ($_SERVER["REQUEST_METHOD"] === "POST") {
     $username = trim($_POST["username"] ?? "");
     $password = $_POST["password"] ?? "";
 
     if ($username !== "" && $password !== "") {
-        $sql = "SELECT id FROM users WHERE username = ?";
-
-        $check = $pdo->prepare($sql);
+        $check = $pdo->prepare("SELECT id FROM users WHERE username = ?");
         $check->execute([$username]);
 
-        if (!$check->fetch(PDO::FETCH_OBJ)) 
-        {
-            $hash = password_hash($password, PASSWORD_DEFAULT);
-            $ins = $pdo->prepare("INSERT INTO users (username, password_hash) VALUES (?, ?)");
-            $ins->execute([$username, $hash]);
+        if (!$check->fetch(PDO::FETCH_OBJ)) {
+            $pdo->prepare("INSERT INTO users (username, password_hash) VALUES (?, ?)")
+                ->execute([$username, password_hash($password, PASSWORD_DEFAULT)]);
         }
     }
 }
 ?>
-
-
 <!DOCTYPE html>
 <html lang="it">
 <head>

@@ -1,5 +1,7 @@
 <?php
 session_start();
+
+// controllo login --> rimanda al login se l'utente non e' autenticato
 if (!isset($_SESSION["user_id"])) {
     header("Location: login.php");
     exit;
@@ -8,16 +10,17 @@ if (!isset($_SESSION["user_id"])) {
 include "classes/Item.php";
 include "classes/House.php";
 
+// connessione al db --> apre la connessione pdo
 $pdo = new PDO(
     "mysql:host=db;dbname=community",
     getenv("DB_USER"),
     getenv("DB_PASSWORD")
 );
-
 $pdo->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
 
 $currentUserId = (int)$_SESSION["user_id"];
 
+// elenco case --> legge le case e le trasforma in oggetti house
 $houses = array_map(
     fn($r) => new House($r),
     $pdo->query("SELECT houses.*, neighborhoods.name AS neighborhood_name
@@ -26,8 +29,7 @@ $houses = array_map(
                  ORDER BY neighborhoods.name ASC, houses.name ASC")->fetchAll(PDO::FETCH_ASSOC)
 );
 
-
-
+// inserimento oggetto --> salva il nuovo oggetto sul db
 if ($_SERVER["REQUEST_METHOD"] === "POST") {
     $name = trim($_POST["name"] ?? "");
     $category = trim($_POST["category"] ?? "");
@@ -37,10 +39,8 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
     $houseId = filter_var($_POST["house_id"] ?? "", FILTER_VALIDATE_INT) ?: null;
 
     if ($name !== "" && $category !== "" && $value !== false && $weight !== false) {
-        $pdo->prepare(
-            "INSERT INTO items (name, category, value, weight, is_on_blackbuy, user_id, house_id)
-             VALUES (?, ?, ?, ?, ?, ?, ?)"
-        )->execute([$name, $category, $value, $weight, $isOnBlackbuy, $currentUserId, $houseId]);
+        $pdo->prepare("INSERT INTO items (name, category, value, weight, is_on_blackbuy, user_id, house_id) VALUES (?, ?, ?, ?, ?, ?, ?)")
+            ->execute([$name, $category, $value, $weight, $isOnBlackbuy, $currentUserId, $houseId]);
         header("Location: index.php");
         exit;
     }

@@ -2,14 +2,15 @@
 session_start();
 include "classes/Item.php";
 
+// connessione al db --> apre la connessione pdo
 $pdo = new PDO(
     "mysql:host=db;dbname=community",
     getenv("DB_USER"),
     getenv("DB_PASSWORD")
 );
-
 $pdo->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
 
+// lettura oggetti --> recupera tutti gli oggetti e li converte in item
 $sql = "SELECT items.*, users.username AS author_name, houses.name AS house_name, neighborhoods.name AS neighborhood_name
         FROM items
         INNER JOIN users ON items.user_id = users.id

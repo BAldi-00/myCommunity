@@ -1,25 +1,21 @@
 <?php
 session_start();
 
+// connessione al db --> apre la connessione pdo
 $pdo = new PDO(
     "mysql:host=db;dbname=community",
     getenv("DB_USER"),
     getenv("DB_PASSWORD")
 );
-
 $pdo->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
 
-
+// accesso utente --> verifica username e password e salva la sessione
 if ($_SERVER["REQUEST_METHOD"] === "POST") {
     $username = trim($_POST["username"] ?? "");
     $password = $_POST["password"] ?? "";
 
-    $sql = "SELECT id, username, password_hash FROM users WHERE username = ?";
-
-    $query = $pdo->prepare($sql);
+    $query = $pdo->prepare("SELECT id, username, password_hash FROM users WHERE username = ?");
     $query->execute([$username]);
-
-    //recupero utente
     $user = $query->fetch(PDO::FETCH_OBJ);
 
     if ($user && password_verify($password, $user->password_hash)) {
@@ -27,14 +23,12 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
         $_SESSION["username"] = $user->username;
         header("Location: index.php");
         exit;
-    } else {
-        header("Location: error.php");
-        exit;
     }
+
+    header("Location: error.php");
+    exit;
 }
 ?>
-
-
 <!DOCTYPE html>
 <html lang="it">
 <head>
