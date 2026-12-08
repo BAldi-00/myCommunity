@@ -5,8 +5,8 @@ if (!isset($_SESSION["user_id"])) {
     exit;
 }
 
-include "Item.php";
-include "House.php";
+include "classes/Item.php";
+include "classes/House.php";
 
 $pdo = new PDO(
     "mysql:host=db;dbname=community",

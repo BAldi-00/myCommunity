@@ -1,7 +1,7 @@
 <?php
 session_start();
 
-include "Neighborhood.php";
+include "classes/Neighborhood.php";
 
 $pdo = new PDO(
     "mysql:host=db;dbname=community",

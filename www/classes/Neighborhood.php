@@ -9,10 +9,10 @@ class Neighborhood
 
     public function __construct(array $row)
     {
-        $this->id = (int)($row["id"] ?? 0);
-        $this->name = (string)($row["name"] ?? "");
-        $this->security_level = (string)($row["security_level"] ?? "Media");
-        $this->description = isset($row["description"]) ? (string)$row["description"] : null;
+        $this->id = $row["id"];
+        $this->name = $row["name"];
+        $this->security_level = $row["security_level"];
+        $this->description = $row["description"] ?? null;
     }
 
     public function __toString(): string
@@ -22,8 +22,8 @@ class Neighborhood
 
     public function update(PDO $pdo, string $name, string $security_level, ?string $description): bool
     {
-        $stmt = $pdo->prepare("UPDATE neighborhoods SET name = ?, security_level = ?, description = ? WHERE id = ?");
-        $ok = $stmt->execute([$name, $security_level, $description, $this->id]);
+        $query = $pdo->prepare("UPDATE neighborhoods SET name = ?, security_level = ?, description = ? WHERE id = ?");
+        $ok = $query->execute([$name, $security_level, $description, $this->id]);
 
         if ($ok) {
             $this->name = $name;
@@ -36,7 +36,7 @@ class Neighborhood
 
     public function delete(PDO $pdo): bool
     {
-        $stmt = $pdo->prepare("DELETE FROM neighborhoods WHERE id = ?");
-        return $stmt->execute([$this->id]);
+        $query = $pdo->prepare("DELETE FROM neighborhoods WHERE id = ?");
+        return $query->execute([$this->id]);
     }
 }

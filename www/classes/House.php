@@ -13,14 +13,14 @@ class House
 
     public function __construct(array $row)
     {
-        $this->id = (int)($row["id"] ?? 0);
-        $this->neighborhood_id = (int)($row["neighborhood_id"] ?? 0);
-        $this->user_id = (int)($row["user_id"] ?? 0);
-        $this->name = (string)($row["name"] ?? "");
-        $this->difficulty = (string)($row["difficulty"] ?? "Normale");
-        $this->notes = isset($row["notes"]) ? (string)$row["notes"] : null;
-        $this->neighborhood_name = isset($row["neighborhood_name"]) ? (string)$row["neighborhood_name"] : null;
-        $this->author_name = isset($row["author_name"]) ? (string)$row["author_name"] : null;
+        $this->id = $row["id"];
+        $this->neighborhood_id = $row["neighborhood_id"];
+        $this->user_id = $row["user_id"];
+        $this->name = $row["name"];
+        $this->difficulty = $row["difficulty"];
+        $this->notes = $row["notes"] ?? null;
+        $this->neighborhood_name = $row["neighborhood_name"] ?? null;
+        $this->author_name = $row["author_name"] ?? null;
     }
 
     public function __toString(): string
@@ -30,10 +30,10 @@ class House
 
     public function update(PDO $pdo, int $neighborhood_id, string $name, string $difficulty, ?string $notes): bool
     {
-        $stmt = $pdo->prepare(
+        $query = $pdo->prepare(
             "UPDATE houses SET neighborhood_id = ?, name = ?, difficulty = ?, notes = ? WHERE id = ? AND user_id = ?"
         );
-        $ok = $stmt->execute([$neighborhood_id, $name, $difficulty, $notes, $this->id, $this->user_id]);
+        $ok = $query->execute([$neighborhood_id, $name, $difficulty, $notes, $this->id, $this->user_id]);
 
         if ($ok) {
             $this->neighborhood_id = $neighborhood_id;
@@ -47,7 +47,7 @@ class House
 
     public function delete(PDO $pdo): bool
     {
-        $stmt = $pdo->prepare("DELETE FROM houses WHERE id = ? AND user_id = ?");
-        return $stmt->execute([$this->id, $this->user_id]);
+        $query = $pdo->prepare("DELETE FROM houses WHERE id = ? AND user_id = ?");
+        return $query->execute([$this->id, $this->user_id]);
     }
 }

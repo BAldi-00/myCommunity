@@ -1,6 +1,6 @@
 <?php
 session_start();
-include "Item.php";
+include "classes/Item.php";
 
 $pdo = new PDO(
     "mysql:host=db;dbname=community",
