@@ -9,20 +9,22 @@ $pdo = new PDO(
 );
 $pdo->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
 
-// registrazione utente --> crea l'utente se lo username non esiste gia'
+// registrazione utente --> crea l utente se lo username non esiste gia
 if ($_SERVER["REQUEST_METHOD"] === "POST") {
     $username = trim($_POST["username"] ?? "");
     $password = $_POST["password"] ?? "";
 
-    if ($username !== "" && $password !== "") {
+    if ($username !== "" && $password !== "") {     //!== confronto di tipo e valore
         $check = $pdo->prepare("SELECT id FROM users WHERE username = ?");
         $check->execute([$username]);
 
         if (!$check->fetch(PDO::FETCH_OBJ)) {
             $pdo->prepare("INSERT INTO users (username, password_hash) VALUES (?, ?)")
-                ->execute([$username, password_hash($password, PASSWORD_DEFAULT)]);
+                ->execute([$username, password_hash($password, PASSWORD_DEFAULT)]);     //creo utente con password hashata
+            //header("Location: index.php");
         }
     }
+
 }
 ?>
 <!DOCTYPE html>

@@ -11,8 +11,8 @@ $pdo->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
 
 // accesso utente --> verifica username e password e salva la sessione
 if ($_SERVER["REQUEST_METHOD"] === "POST") {
-    $username = trim($_POST["username"] ?? "");
-    $password = $_POST["password"] ?? "";
+    $username = trim($_POST["username"]);
+    $password = $_POST["password"];
 
     $query = $pdo->prepare("SELECT id, username, password_hash FROM users WHERE username = ?");
     $query->execute([$username]);

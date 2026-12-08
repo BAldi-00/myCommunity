@@ -16,7 +16,7 @@ $currentUserId = isset($_SESSION["user_id"]) ? (int)$_SESSION["user_id"] : null;
 
 // inserimento quartiere --> salva un nuovo quartiere se arriva una post
 if ($_SERVER["REQUEST_METHOD"] === "POST" && $currentUserId !== null) {
-    $name = trim($_POST["name"] ?? "");
+    $name = trim($_POST["name"]);
     $securityLevel = trim($_POST["security_level"] ?? "Media");
     $description = trim($_POST["description"] ?? "");
 
