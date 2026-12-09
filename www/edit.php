@@ -21,7 +21,7 @@ $pdo->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
 $currentUserId = (int)$_SESSION["user_id"];
 $itemToEdit = null;
 
-// elenco case --> serve per popolare la select nel form di modifica
+// elenco case --> serve per la select di modifica oggetto
 $houses = array_map(
     fn($r) => new House($r),
     $pdo->query("SELECT houses.*, neighborhoods.name AS neighborhood_name
