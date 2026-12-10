@@ -14,19 +14,6 @@ $pdo->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
 // utente corrente --> recupera l'id dalla sessione se loggato
 $currentUserId = isset($_SESSION["user_id"]) ? (int)$_SESSION["user_id"] : null;
 
-// inserimento quartiere --> salva un nuovo quartiere se arriva una post
-if ($_SERVER["REQUEST_METHOD"] === "POST" && $currentUserId !== null) {
-    $name = trim($_POST["name"]);
-    $securityLevel = trim($_POST["security_level"] ?? "Media");
-    $description = trim($_POST["description"] ?? "");
-
-    if ($name !== "") {
-        $pdo->prepare("INSERT INTO neighborhoods (name, security_level, description) VALUES (?, ?, ?)")
-            ->execute([$name, $securityLevel, $description !== "" ? $description : null]);
-        header("Location: neighborhoods.php");
-        exit;
-    }
-}
 
 // lettura quartieri --> trasforma ogni riga in oggetto neighborhood
 $neighborhoods = array_map(
@@ -57,23 +44,6 @@ $neighborhoods = array_map(
     <hr>
 
     <h1>Quartieri</h1>
-
-    <?php if ($currentUserId !== null): ?>
-        <h2>Aggiungi Quartiere</h2>
-        <form action="neighborhoods.php" method="POST">
-            <label for="name">Nome Quartiere:</label><br>
-            <input type="text" id="name" name="name" required><br><br>
-
-            <label for="security_level">Livello Sicurezza:</label><br>
-            <input type="text" id="security_level" name="security_level" value="Media" required><br><br>
-
-            <label for="description">Descrizione:</label><br>
-            <input type="text" id="description" name="description"><br><br>
-
-            <input type="submit" value="Salva Quartiere">
-        </form>
-        <hr>
-    <?php endif; ?>
 
     <h2>Elenco Quartieri</h2>
     <table border="1" cellpadding="5" cellspacing="0">

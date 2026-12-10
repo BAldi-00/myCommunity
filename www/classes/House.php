@@ -11,6 +11,11 @@ class House
     public ?string $neighborhood_name;
     public ?string $author_name;
 
+    //voto
+    public int $upVotes = 0;
+    public int $downVotes = 0;
+    public ?int $myVote = null;
+
     public function __construct(array $row)
     {
         $this->id = $row["id"];

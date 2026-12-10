@@ -15,6 +15,48 @@ $pdo->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
 // utente corrente --> recupera l'id dalla sessione se loggato
 $currentUserId = isset($_SESSION["user_id"]) ? (int)$_SESSION["user_id"] : null;
 
+// gestione voto casa --> pollice su (1) o pollice giu (-1) per utenti autenticati
+if ($_SERVER["REQUEST_METHOD"] === "POST" && isset($_POST["vote_house_id"], $_POST["vote_value"])) {
+    if ($currentUserId !== null) {
+        $voteHouseId = filter_var($_POST["vote_house_id"], FILTER_VALIDATE_INT);
+        $voteValue = filter_var($_POST["vote_value"], FILTER_VALIDATE_INT);
+
+        if ($voteHouseId !== false && $voteHouseId > 0 && ($voteValue === 1 || $voteValue === -1)) {
+            $stmtCheck = $pdo->prepare(
+                "SELECT id, vote FROM votes WHERE user_id = :user_id AND target_type = 'house' AND target_id = :target_id"
+            );
+            $stmtCheck->execute([
+                ":user_id"   => $currentUserId,
+                ":target_id" => $voteHouseId,
+            ]);
+            $existingVote = $stmtCheck->fetch(PDO::FETCH_ASSOC);
+
+            if (!$existingVote) {
+                $stmtInsert = $pdo->prepare(
+                    "INSERT INTO votes (user_id, target_type, target_id, vote) VALUES (:user_id, 'house', :target_id, :vote)"
+                );
+                $stmtInsert->execute([
+                    ":user_id"   => $currentUserId,
+                    ":target_id" => $voteHouseId,
+                    ":vote"      => $voteValue,
+                ]);
+            } elseif ((int)$existingVote["vote"] === $voteValue) {
+                $stmtDelete = $pdo->prepare("DELETE FROM votes WHERE id = :id");
+                $stmtDelete->execute([":id" => (int)$existingVote["id"]]);
+            } else {
+                $stmtUpdate = $pdo->prepare("UPDATE votes SET vote = :vote WHERE id = :id");
+                $stmtUpdate->execute([
+                    ":vote" => $voteValue,
+                    ":id"   => (int)$existingVote["id"],
+                ]);
+            }
+        }
+    }
+
+    header("Location: houses.php");
+    exit;
+}
+
 // inserimento casa --> salva una nuova casa se arriva una post
 if ($_SERVER["REQUEST_METHOD"] === "POST" && $currentUserId !== null) {
     $name = trim($_POST["name"] ?? "");
@@ -51,15 +93,31 @@ $neighborhoods = array_map(
     $pdo->query("SELECT * FROM neighborhoods ORDER BY name ASC")->fetchAll(PDO::FETCH_ASSOC)
 );
 
-// lettura case --> trasforma ogni riga con join in oggetto house
-$houses = array_map(
-    fn($r) => new House($r),
-    $pdo->query("SELECT houses.*, neighborhoods.name AS neighborhood_name, users.username AS author_name
-                 FROM houses
-                 INNER JOIN neighborhoods ON houses.neighborhood_id = neighborhoods.id
-                 INNER JOIN users ON houses.user_id = users.id
-                 ORDER BY neighborhoods.name ASC, houses.name ASC")->fetchAll(PDO::FETCH_ASSOC)
+// lettura case --> trasforma ogni riga con join e conteggio voti in oggetto house
+$stmtHouses = $pdo->prepare(
+    "SELECT houses.*,
+            neighborhoods.name AS neighborhood_name,
+            users.username AS author_name,
+            COUNT(CASE WHEN v.vote = 1 THEN 1 END) AS up_votes,
+            COUNT(CASE WHEN v.vote = -1 THEN 1 END) AS down_votes,
+            uv.vote AS my_vote
+     FROM houses
+     INNER JOIN neighborhoods ON houses.neighborhood_id = neighborhoods.id
+     INNER JOIN users ON houses.user_id = users.id
+     LEFT JOIN votes v ON v.target_type = 'house' AND v.target_id = houses.id
+     LEFT JOIN votes uv ON uv.target_type = 'house' AND uv.target_id = houses.id AND uv.user_id = :current_user_id
+     GROUP BY houses.id, neighborhoods.name, users.username, uv.vote
+     ORDER BY neighborhoods.name ASC, houses.name ASC"
 );
+$stmtHouses->execute([":current_user_id" => $currentUserId ?? 0]);
+
+$houses = array_map(function ($r) {
+    $house = new House($r);
+    $house->upVotes = (int)($r["up_votes"] ?? 0);
+    $house->downVotes = (int)($r["down_votes"] ?? 0);
+    $house->myVote = isset($r["my_vote"]) ? (int)$r["my_vote"] : null;
+    return $house;
+}, $stmtHouses->fetchAll(PDO::FETCH_ASSOC));
 ?>
 <!DOCTYPE html>
 <html lang="it">
@@ -119,6 +177,7 @@ $houses = array_map(
                 <th>Difficoltà</th>
                 <th>Note</th>
                 <th>Autore</th>
+                <th>Valutazione</th>
                 <th>Azioni</th>
             </tr>
         </thead>
@@ -132,6 +191,31 @@ $houses = array_map(
                         <td><?= htmlspecialchars($house->notes ?? "-") ?></td>
                         <td><?= htmlspecialchars($house->author_name ?? "-") ?></td>
                         <td>
+                            <form class="vote-form" method="POST" action="houses.php">
+                                <input type="hidden" name="vote_house_id" value="<?= (int)$house->id ?>">
+                                <button
+                                    type="submit"
+                                    name="vote_value"
+                                    value="1"
+                                    class="vote-btn vote-btn--up <?= $house->myVote === 1 ? "is-active" : "" ?>"
+                                    <?= $currentUserId === null ? "disabled" : "" ?>
+                                >
+                                    <span>👍🏻</span>
+                                    <span><?= (int)$house->upVotes ?></span>
+                                </button>
+                                <button
+                                    type="submit"
+                                    name="vote_value"
+                                    value="-1"
+                                    class="vote-btn vote-btn--down <?= $house->myVote === -1 ? "is-active" : "" ?>"
+                                    <?= $currentUserId === null ? "disabled" : "" ?>
+                                >
+                                    <span>👎🏻</span>
+                                    <span><?= (int)$house->downVotes ?></span>
+                                </button>
+                            </form>
+                        </td>
+                        <td>
                             <?php if ($currentUserId !== null && $house->user_id === $currentUserId): ?>
                                 <a href="houses.php?delete=<?= $house->id ?>">Elimina</a>
                             <?php else: ?>
@@ -141,7 +225,7 @@ $houses = array_map(
                     </tr>
                 <?php endforeach; ?>
             <?php else: ?>
-                <tr><td colspan="6">Nessuna casa nel database</td></tr>
+                <tr><td colspan="7">Nessuna casa nel database</td></tr>
             <?php endif; ?>
         </tbody>
     </table>

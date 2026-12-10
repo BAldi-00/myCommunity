@@ -14,6 +14,11 @@ class Item
     public ?string $neighborhood_name;
     public ?string $author_name;
 
+    //per i voti per ogni oggetto
+    public int $upVotes = 0;
+    public int $downVotes = 0;
+    public ?int $myVote = null;
+
     public function __construct(array $row)
     {
         $this->idItem = $row["idItem"];

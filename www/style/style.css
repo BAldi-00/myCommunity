@@ -2,13 +2,15 @@
 @import url('https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;600;700&family=Share+Tech+Mono&display=swap');
 
 :root {
-    --bg-dark: #0a0d0c;
-    --bg-panel: #111715;
-    --bg-row-alt: #151d1a;
-    --bg-row-hover: #1b2823;
-    --border-tactical: #263830;
+    --bg-dark: #090c0b;
+    --bg-panel: #101614;
+    --bg-row-alt: #141c19;
+    --bg-row-hover: #1a2621;
+    --border-tactical: #24362e;
+    --border-bright: #345245;
     --accent-green: #00ff88;
     --accent-green-dim: #00b35f;
+    --accent-green-glow: rgba(0, 255, 136, 0.22);
     --accent-amber: #ffb800;
     --accent-red: #ff3b3b;
     --text-main: #d8e6df;
@@ -24,90 +26,127 @@
 body {
     background-color: var(--bg-dark);
     background-image:
-        radial-gradient(circle at top right, rgba(0, 255, 136, 0.06), transparent 40%),
-        linear-gradient(rgba(0, 255, 136, 0.02) 1px, transparent 1px),
-        linear-gradient(90deg, rgba(0, 255, 136, 0.02) 1px, transparent 1px);
-    background-size: 100% 100%, 28px 28px, 28px 28px;
+        radial-gradient(circle at 88% 4%, rgba(0, 255, 136, 0.08), transparent 36%),
+        radial-gradient(circle at 12% 95%, rgba(255, 184, 0, 0.03), transparent 40%),
+        linear-gradient(rgba(0, 255, 136, 0.022) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(0, 255, 136, 0.022) 1px, transparent 1px);
+    background-size: 100% 100%, 100% 100%, 28px 28px, 28px 28px;
     color: var(--text-main);
     font-family: 'Rajdhani', sans-serif;
     font-size: 17px;
     line-height: 1.5;
-    max-width: 1120px;
+    max-width: 1240px;
     margin: 0 auto;
-    padding: 24px 20px 60px;
+    padding: 24px 20px 64px;
 }
 
 /* Barra di navigazione stile HUD / BlackBay */
 nav {
-    background-color: var(--bg-panel);
+    width: 100%;
+    background: linear-gradient(180deg, rgba(19, 27, 24, 0.96), rgba(14, 20, 18, 0.96));
     border: 1px solid var(--border-tactical);
     border-left: 4px solid var(--accent-green);
-    padding: 14px 20px;
-    margin-bottom: 24px;
+    padding: 10px 14px;
+    margin-bottom: 26px;
     display: flex;
-    flex-wrap: wrap;
+    flex-wrap: nowrap;
     align-items: center;
-    gap: 10px;
+    gap: 6px;
     font-family: 'Share Tech Mono', monospace;
-    font-size: 14px;
+    font-size: 13px;
     text-transform: uppercase;
-    letter-spacing: 0.06em;
-    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.55);
+    letter-spacing: 0.04em;
+    box-shadow: 0 6px 22px rgba(0, 0, 0, 0.6);
 }
 
 nav a {
     color: var(--text-main);
     text-decoration: none;
-    padding: 6px 12px;
+    padding: 6px 9px;
     border: 1px solid transparent;
-    transition: all 0.18s ease;
+    white-space: nowrap;
+    transition: all 0.16s ease;
 }
 
 nav a:hover {
     color: var(--accent-green);
-    border-color: var(--accent-green-dim);
+    border-color: rgba(0, 255, 136, 0.45);
     background-color: rgba(0, 255, 136, 0.08);
+    box-shadow: inset 0 0 10px rgba(0, 255, 136, 0.08);
 }
 
 nav a[href*="logout"] {
     margin-left: auto;
     color: var(--accent-amber);
     border-color: rgba(255, 184, 0, 0.35);
+    background-color: rgba(255, 184, 0, 0.05);
 }
 
 nav a[href*="logout"]:hover {
-    background-color: rgba(255, 184, 0, 0.12);
-    color: #ffd15c;
+    background-color: rgba(255, 184, 0, 0.14);
+    border-color: var(--accent-amber);
+    color: #ffd466;
 }
 
 hr {
     display: none;
 }
 
-/* Titoli e testate */
+/* Titolo principale stile HUD / BlackBay Terminal */
 h1 {
+    position: relative;
+    display: inline-block;
     font-family: 'Share Tech Mono', monospace;
-    color: var(--accent-green);
-    font-size: 28px;
+    font-size: 2.2rem;
+    font-weight: 700;
+    letter-spacing: 0.13em;
     text-transform: uppercase;
-    letter-spacing: 0.08em;
-    margin-bottom: 12px;
-    text-shadow: 0 0 12px rgba(0, 255, 136, 0.28);
+    color: #ecfff6;
+    text-shadow:
+        0 0 10px rgba(0, 255, 136, 0.65),
+        0 0 24px rgba(0, 255, 136, 0.25);
+    padding: 12px 22px 13px 18px;
+    margin: 4px 0 24px;
+    background: linear-gradient(90deg, rgba(0, 255, 136, 0.13), rgba(0, 255, 136, 0.03) 65%, transparent);
+    border-left: 4px solid var(--accent-green);
+    border-bottom: 1px solid rgba(0, 255, 136, 0.35);
+    clip-path: polygon(0 0, calc(100% - 14px) 0, 100% 14px, 100% 100%, 0 100%);
 }
 
 h1::before {
-    content: "> ";
-    color: var(--accent-amber);
+    content: "BLACKBAY // STEALTH NETWORK v2.4";
+    display: block;
+    font-size: 0.7rem;
+    letter-spacing: 0.2em;
+    color: var(--accent-green);
+    text-shadow: none;
+    margin-bottom: 4px;
+    opacity: 0.88;
+}
+
+h1::after {
+    content: "_";
+    color: var(--accent-green);
+    margin-left: 6px;
+    animation: blink-cursor 1.05s steps(2, start) infinite;
+}
+
+@keyframes blink-cursor {
+    to {
+        visibility: hidden;
+    }
 }
 
 h2 {
     font-family: 'Share Tech Mono', monospace;
     color: var(--text-main);
-    font-size: 19px;
+    font-size: 18px;
+    font-weight: normal;
     text-transform: uppercase;
-    letter-spacing: 0.06em;
-    margin: 26px 0 12px;
-    padding-bottom: 6px;
+    letter-spacing: 0.08em;
+    margin: 28px 0 12px;
+    padding: 4px 0 7px 10px;
+    border-left: 3px solid var(--accent-green-dim);
     border-bottom: 1px solid var(--border-tactical);
 }
 
@@ -127,6 +166,7 @@ p a {
     color: var(--accent-amber);
     text-decoration: none;
     border-bottom: 1px dashed var(--accent-amber);
+    transition: color 0.15s ease, border-color 0.15s ease;
 }
 
 p a:hover {
@@ -140,18 +180,18 @@ table {
     border-collapse: collapse;
     background-color: var(--bg-panel);
     border: 1px solid var(--border-tactical);
-    box-shadow: 0 6px 24px rgba(0, 0, 0, 0.5);
+    box-shadow: 0 8px 26px rgba(0, 0, 0, 0.55);
     margin-top: 8px;
 }
 
 thead {
-    background-color: #0e1412;
+    background: linear-gradient(180deg, #131c19, #0c1210);
     border-bottom: 2px solid var(--accent-green-dim);
 }
 
 th {
     font-family: 'Share Tech Mono', monospace;
-    font-size: 13px;
+    font-size: 12.5px;
     text-transform: uppercase;
     letter-spacing: 0.08em;
     color: var(--accent-green);
@@ -164,10 +204,15 @@ td {
     padding: 11px 14px;
     border: 1px solid var(--border-tactical);
     font-size: 16px;
+    vertical-align: middle;
 }
 
 tbody tr:nth-child(even) {
     background-color: var(--bg-row-alt);
+}
+
+tbody tr {
+    transition: background-color 0.14s ease;
 }
 
 tbody tr:hover {
@@ -190,10 +235,11 @@ tbody td:nth-child(4) {
 /* Link azioni in tabella (Modifica / Elimina) */
 td a {
     font-family: 'Share Tech Mono', monospace;
-    font-size: 13px;
+    font-size: 12.5px;
     text-transform: uppercase;
+    letter-spacing: 0.04em;
     text-decoration: none;
-    padding: 3px 8px;
+    padding: 4px 9px;
     border: 1px solid var(--accent-green-dim);
     color: var(--accent-green);
     display: inline-block;
@@ -206,13 +252,81 @@ td a:hover {
 }
 
 td a[href*="delete"] {
-    border-color: rgba(255, 59, 59, 0.5);
+    border-color: rgba(255, 59, 59, 0.55);
     color: var(--accent-red);
 }
 
 td a[href*="delete"]:hover {
     background-color: var(--accent-red);
     color: #ffffff;
+}
+
+/* Pulsanti di voto pollice su / pollice giu in tabella */
+.vote-form {
+    background: transparent;
+    border: none;
+    box-shadow: none;
+    max-width: none;
+    margin: 0;
+    padding: 0;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.vote-btn {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 13px;
+    padding: 4px 9px;
+    border: 1px solid var(--border-tactical);
+    background-color: #090d0b;
+    color: var(--text-main);
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    transition: all 0.15s ease;
+}
+
+.vote-btn--up {
+    border-color: rgba(0, 255, 136, 0.45);
+    color: var(--accent-green);
+}
+
+.vote-btn--up:hover:not(:disabled) {
+    background-color: rgba(0, 255, 136, 0.14);
+    border-color: var(--accent-green);
+}
+
+.vote-btn--up.is-active {
+    background-color: var(--accent-green);
+    color: #060a08;
+    border-color: var(--accent-green);
+    font-weight: bold;
+    box-shadow: 0 0 10px rgba(0, 255, 136, 0.35);
+}
+
+.vote-btn--down {
+    border-color: rgba(255, 59, 59, 0.45);
+    color: var(--accent-red);
+}
+
+.vote-btn--down:hover:not(:disabled) {
+    background-color: rgba(255, 59, 59, 0.14);
+    border-color: var(--accent-red);
+}
+
+.vote-btn--down.is-active {
+    background-color: var(--accent-red);
+    color: #ffffff;
+    border-color: var(--accent-red);
+    font-weight: bold;
+    box-shadow: 0 0 10px rgba(255, 59, 59, 0.35);
+}
+
+.vote-btn:disabled {
+    opacity: 0.42;
+    cursor: not-allowed;
 }
 
 /* Form di inserimento, modifica, login e registrazione */
@@ -222,7 +336,7 @@ form {
     border-top: 3px solid var(--accent-green);
     padding: 24px;
     max-width: 520px;
-    box-shadow: 0 6px 24px rgba(0, 0, 0, 0.5);
+    box-shadow: 0 8px 26px rgba(0, 0, 0, 0.55);
     margin-top: 10px;
 }
 
@@ -233,12 +347,14 @@ label {
     letter-spacing: 0.06em;
     color: var(--accent-green);
     display: inline-block;
-    margin-bottom: 4px;
+    margin-bottom: 5px;
 }
 
 input[type="text"],
 input[type="password"],
-input[type="number"] {
+input[type="number"],
+select,
+textarea {
     width: 100%;
     background-color: #080b0a;
     border: 1px solid var(--border-tactical);
@@ -247,14 +363,16 @@ input[type="number"] {
     font-size: 15px;
     padding: 10px 12px;
     outline: none;
-    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    transition: border-color 0.18s ease, box-shadow 0.18s ease;
 }
 
 input[type="text"]:focus,
 input[type="password"]:focus,
-input[type="number"]:focus {
+input[type="number"]:focus,
+select:focus,
+textarea:focus {
     border-color: var(--accent-green);
-    box-shadow: 0 0 8px rgba(0, 255, 136, 0.25);
+    box-shadow: 0 0 10px var(--accent-green-glow);
 }
 
 input[type="checkbox"] {
@@ -273,15 +391,17 @@ input[type="submit"] {
     font-size: 14px;
     font-weight: bold;
     text-transform: uppercase;
-    letter-spacing: 0.08em;
+    letter-spacing: 0.09em;
     border: none;
-    padding: 12px 22px;
+    padding: 12px 24px;
     cursor: pointer;
-    transition: background-color 0.18s ease, transform 0.1s ease;
+    clip-path: polygon(0 0, calc(100% - 10px) 0, 100% 10px, 100% 100%, 0 100%);
+    transition: background-color 0.16s ease, transform 0.1s ease, box-shadow 0.16s ease;
 }
 
 input[type="submit"]:hover {
     background-color: #3dff9f;
+    box-shadow: 0 0 14px rgba(0, 255, 136, 0.3);
 }
 
 input[type="submit"]:active {
