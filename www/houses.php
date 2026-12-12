@@ -124,7 +124,7 @@ $houses = array_map(function ($r) {
 <head>
     <meta charset="UTF-8">
     <title>Thief Simulator - Case</title>
-    <link rel="stylesheet" href="style/style.css">
+    <link rel="stylesheet" href="style/style.css?v=2">
 </head>
 <body>
     <nav>

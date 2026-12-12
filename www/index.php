@@ -93,7 +93,7 @@ $items = array_map(function ($r) {
 <head>
     <meta charset="UTF-8">
     <title>Thief Simulator - Home</title>
-    <link rel="stylesheet" href="style/style.css">
+    <link rel="stylesheet" href="style/style.css?v=2">
 </head>
 <body>
     <nav>

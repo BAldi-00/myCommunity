@@ -26,7 +26,7 @@ $neighborhoods = array_map(
 <head>
     <meta charset="UTF-8">
     <title>Thief Simulator - Quartieri</title>
-    <link rel="stylesheet" href="style/style.css">
+    <link rel="stylesheet" href="style/style.css?v=2">
 </head>
 <body>
     <nav>

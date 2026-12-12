@@ -93,7 +93,7 @@ $myItems = array_map(fn($r) => new Item($r), $query->fetchAll(PDO::FETCH_ASSOC))
 <head>
     <meta charset="UTF-8">
     <title>Thief Simulator - Modifica / Elimina</title>
-    <link rel="stylesheet" href="style/style.css">
+    <link rel="stylesheet" href="style/style.css?v=2">
 </head>
 <body>
     <nav>
